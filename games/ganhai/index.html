@@ -293,10 +293,13 @@ body.cinema .bars i { height: min(7.5vh, 58px); }
   position: absolute; top: -6px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px;
   background: #fff; box-shadow: 0 0 12px #fff, 0 0 4px var(--amber-hot);
 }
-.pips { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
-.pips i { width: 36px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.16); transition: background .2s, box-shadow .2s; }
+.pips { display: flex; justify-content: center; gap: 7px; margin-top: 12px; }
+.pips i { width: 32px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.16); transition: background .2s, box-shadow .2s; }
+.pips i[hidden] { display: none; }
 .pips i.on { background: var(--tide); box-shadow: 0 0 10px rgba(44,196,178,.7); }
 .pips i.bad { background: var(--danger); }
+.qte-meta { margin-top: 8px; font: 500 11px/1 var(--mono); letter-spacing: .1em; color: var(--dim); }
+.qte-meta b { color: var(--danger); }
 
 /* Catch Showcase Toast & Coach */
 .coach, .toast {
@@ -394,7 +397,29 @@ h1 {
 }
 .btn-link:hover { border-bottom-color: var(--amber); color: var(--amber-hot); }
 
-.title-meta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; font: 400 12px/1.4 var(--mono); letter-spacing: .12em; color: var(--dim); }
+.title-meta { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; font: 400 12px/1.4 var(--mono); letter-spacing: .12em; color: var(--dim); }
+.stage-bar {
+  margin-top: 22px; display: grid; grid-template-columns: repeat(4, minmax(128px, 168px)); gap: 10px;
+  max-width: 700px;
+}
+.stage-card {
+  text-align: left; padding: 10px 12px; border-radius: 7px;
+  background: rgba(6,15,18,.62); border: 1px solid var(--line);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  transition: border-color .18s, background .18s, transform .16s;
+}
+.stage-card:hover { border-color: rgba(240,168,92,.55); transform: translateY(-2px); }
+.stage-card.active {
+  border-color: var(--amber); background: linear-gradient(155deg, rgba(240,168,92,.22), rgba(6,15,18,.76));
+  box-shadow: 0 4px 20px rgba(240,168,92,.22);
+}
+.stage-card .st-num { display: flex; justify-content: space-between; font: 600 10px/1 var(--mono); letter-spacing: .14em; color: var(--amber); }
+.stage-card .st-num em { font-style: normal; color: var(--tide); }
+.stage-card b { display: block; margin-top: 6px; font: 600 15px/1.2 var(--serif); color: var(--foam); }
+.stage-card small { display: block; margin-top: 4px; font: 400 11px/1.35 var(--sans); color: var(--dim); }
+@media (max-width: 760px) {
+  .stage-bar { grid-template-columns: repeat(2, 1fr); }
+}
 .title-legend {
   position: absolute; right: var(--gr); bottom: calc(4.5vh + var(--sab)); z-index: 1;
   display: flex; flex-direction: column; align-items: flex-end; gap: 7px;
@@ -510,7 +535,7 @@ a.catalog-back:hover{filter:brightness(1.05)}
 
 <canvas id="view" tabindex="0"></canvas>
 <div class="bars" aria-hidden="true"><i></i><i></i></div>
-<div class="loc-card" id="locCard"><b>南岸玄武岩滩 · 大退潮</b><span>北纬 21°44' · 晨光初照 · 距涨潮 06:00</span></div>
+<div class="loc-card" id="locCard"><b id="locTitle">第一关 · 晨光初退</b><span id="locSub">南岸玄武岩滩 · 金色破晓 · 距涨潮 06:00</span></div>
 
 <div id="ui">
   <div class="hud" id="hud">
@@ -524,12 +549,12 @@ a.catalog-back:hover{filter:brightness(1.05)}
     </div>
 
     <div class="panel">
-      <div class="kicker">竹编鱼篓 <span id="basketKg">0.0 kg</span></div>
+      <div class="kicker"><span id="hudStageName" style="color:var(--amber);font-family:var(--sans);letter-spacing:.12em">第一关</span> <span id="basketKg">0.0 kg</span></div>
       <div class="rows">
-        <div>锦绣龙虾 <b id="basketL">0<em>/2</em></b></div>
-        <div>潮间海蟹 <b id="basketC">0<em>/4</em></b></div>
+        <div>锦绣龙虾 <b id="basketL">0<em>/1</em></b></div>
+        <div>潮间海蟹 <b id="basketC">0<em>/3</em></b></div>
         <div>石缝海鱼 <b id="basketF">0<em>/2</em></b></div>
-        <div>岩沟海鳗 <b id="basketE">0<em>/1</em></b></div>
+        <div>东沟海鳗 <b id="basketE">0<em>/1</em></b></div>
         <div class="subrow">礁滩奇珍 <b id="basketR">0</b></div>
       </div>
     </div>
@@ -573,7 +598,8 @@ a.catalog-back:hover{filter:brightness(1.05)}
         <i class="core" id="qteCore"></i>
         <i class="bead" id="qteBead"></i>
       </div>
-      <div class="pips"><i id="pip0"></i><i id="pip1"></i><i id="pip2"></i></div>
+      <div class="pips"><i id="pip0"></i><i id="pip1"></i><i id="pip2"></i><i id="pip3" hidden></i><i id="pip4" hidden></i></div>
+      <div class="qte-meta" id="qteMeta">耐力稳固</div>
     </div>
 
     <div class="toast" id="toast">
@@ -590,11 +616,12 @@ a.catalog-back:hover{filter:brightness(1.05)}
   <div class="veil"></div>
 
   <div class="sheet" id="screenTitle">
-    <div class="eyebrow"><i></i>南岸玄武岩滩 · 一场大退潮</div>
+    <div class="eyebrow"><i></i>南岸玄武岩滩 · 四幕潮汐赶海</div>
     <h1>赶海</h1>
     <div class="subtitle">潮退礁出 · 拾珍归篓</div>
-    <p class="deck">晨光漫过湿漉漉的沙脊与海蚀潮池。玄武岩缝里藏着锦绣大龙虾，石缝水隙里潜伏着老虎石斑、石狗公与岩缝海鳗，扁石下蛰伏着霸王青蟹与红花蟹。趁大潮涌回之前，提满竹篓，回到木船边收工。</p>
-    <div class="actions">
+    <p class="deck" id="titleDeck">西侧巨礁藏着极具反抗力的澳洲大龙虾，中段扁石下伏着霸王青蟹与红花蟹，浅水双岩缝里藏着老虎石斑与石狗公，东侧深水海带峡谷则盘踞着修长海鳗。选择潮汐关卡，趁大潮涌回前提满竹篓。</p>
+    <div class="stage-bar" id="stageBar"></div>
+    <div class="actions" style="margin-top:22px">
       <button id="btnStart" class="btn-main" type="button">提篓下滩</button>
       <button id="btnDex" class="btn-link" type="button">海错图鉴</button>
       <button id="btnHelp" class="btn-link" type="button">赶海诀窍</button>
@@ -615,16 +642,16 @@ a.catalog-back:hover{filter:brightness(1.05)}
     <h1 style="font-size:clamp(36px,6vw,58px)">怎么捉</h1>
     <div class="cards">
       <article>
-        <h3>岩缝锦绣龙虾</h3>
-        <p>西侧礁石暗缝里伸出长长的白环触须。换上<b>龙虾铁钩 [3]</b>或徒手伸入后，它会猛烈弓身甩尾——盯紧游标进入琥珀窗口（正中亮金区为完美一击）按 <kbd>空格</kbd> 或 <kbd>右键</kbd> 顶住，连顶三次即可拽出大龙虾。</p>
+        <h3>西礁巨虾（高难拉锯）</h3>
+        <p>大龙虾栖于<b>西侧玄武岩巨礁暗缝</b>，是滩涂最难征服的猎物！伸入后它会多次蓄力、变速甚至假动作甩尾，琥珀窗口还会动态偏移——盯紧游标按 <kbd>空格</kbd> 或 <kbd>右键</kbd> 连续顶住 3~5 次方能拽出，强烈建议先换 <b>[3] 龙虾铁钩</b>！</p>
       </article>
       <article>
-        <h3>掀石捉青蟹花蟹</h3>
-        <p>滩涂上的扁平礁石下藏着霸王青蟹、红花蟹与紫岩蟹。按住 <kbd>E</kbd> 或左键双手掀翻石头，趁海蟹受惊横跑钻沙前迅速出手！切换<b>精钢蟹钳 [2]</b>抓捕距离更远，且不怕霸王蟹巨螯夹手。</p>
+        <h3>中滩掀石捉海蟹</h3>
+        <p>中段开阔沙滩的扁平礁石下藏着霸王青蟹、红花蟹与紫岩蟹。按住 <kbd>E</kbd> 或左键双手掀翻石头，趁海蟹受惊横跑钻沙前迅速出手！切换<b>精钢蟹钳 [2]</b>抓捕距离更远，且不怕霸王蟹巨螯夹手。</p>
       </article>
       <article>
-        <h3>石缝潜鱼与海鳗</h3>
-        <p>双岩夹缝里藏着<b>老虎石斑鱼</b>与<b>褐菖鲉石狗公</b>，快步靠近会惊跑它们——缓步或按 <kbd>C</kbd> 潜蹲，等它游出石缝阴影时用蟹钳或铁钩果断出手。<b>绿裸胸鳝与豹纹海鳗</b>既藏于岸边石缝也潜于东侧深沟，需在它<b>闭嘴探头</b>时捕捉！</p>
+        <h3>浅池石缝鱼 & 东沟海鳗</h3>
+        <p>南岸浅水双岩夹缝藏着<b>老虎石斑鱼</b>与<b>石狗公</b>，需缓步或潜蹲防惊跑。<b>绿裸胸鳝与豹纹海鳗</b>专栖于<b>东侧深水海带峡谷与东礁水洞</b>（与西礁龙虾分处海湾两侧），会探出修长扭动的身躯，趁它<b>闭嘴巡游</b>时果断擒住！</p>
       </article>
       <article>
         <h3>潮池奇珍与听潮</h3>
@@ -731,8 +758,9 @@ a.catalog-back:hover{filter:brightness(1.05)}
     <ul class="result-list" id="resultList"></ul>
     <div class="title-meta"><span id="resultBest">最好的一潮 0</span></div>
     <div class="actions">
-      <button id="btnAgain" class="btn-main" type="button">再赶一潮</button>
-      <button id="btnResultTitle" class="btn-link" type="button">回到标题</button>
+      <button id="btnNextStage" class="btn-main" type="button" hidden>前往下一关</button>
+      <button id="btnAgain" class="btn-main" type="button">重战本关</button>
+      <button id="btnResultTitle" class="btn-link" type="button">选关 / 标题</button>
     </div>
   </div>
 </div>
@@ -1198,8 +1226,78 @@ if (touchMode) document.body.classList.add('touch');
 
 const START = { x: -1.5, z: -5.8, yaw: 0.12, pitch: -0.13 };
 const BOAT_POS = { x: -3.4, z: -9.4 };
-const TIDE_DUR = 360;
+let TIDE_DUR = 360;
 const HOLD_POS = new THREE.Vector3(0.16, -0.15, -0.66);
+
+const STAGES = [
+  {
+    id: 0, code: '第一关', name: '晨光初退', sub: '破晓浅滩 · 试手赶海',
+    locSub: '南岸玄武岩滩 · 金色破晓 · 距涨潮 06:00',
+    dur: 360, waterMin: 0.18, waterRise: 0.98, waveAmp: 1.0,
+    quota: { lobster: 1, crab: 3, fish: 2, eel: 1 },
+    lobsterHits: 3, lobsterMiss: 2, lobWind: 0.70, lobGate: 0.21, lobHookGate: 0.28, lobShift: false, lobFake: 0.0,
+    crabSpd: 1.0, headlamp: false, biolum: 0.0,
+    sunElev: [0.24, 0.52], sunAz: [0.62, 0.28], sunCol: [1.0, 0.78, 0.54], sunInt: 6.4,
+    hemiSky: 0xd4e8ff, hemiGrd: 0x9c7b58, hemiInt: 0.72,
+    fogHex: 0xd9c2a2, fogDens: 0.0060,
+    skyZen: [0.11, 0.28, 0.56], skyMid: [0.36, 0.52, 0.68], skyHor: [0.96, 0.60, 0.34],
+    deepCol: [0.02, 0.20, 0.22],
+  },
+  {
+    id: 1, code: '第二关', name: '碧海艳阳', sub: '双礁丰潮 · 焦散透明',
+    locSub: '南岸玄武岩滩 · 碧海晴空 · 距涨潮 05:15',
+    dur: 315, waterMin: 0.20, waterRise: 1.06, waveAmp: 1.12,
+    quota: { lobster: 2, crab: 4, fish: 2, eel: 2 },
+    lobsterHits: 4, lobsterMiss: 2, lobWind: 0.64, lobGate: 0.19, lobHookGate: 0.26, lobShift: true, lobFake: 0.25,
+    crabSpd: 1.16, headlamp: false, biolum: 0.0,
+    sunElev: [0.66, 0.84], sunAz: [0.35, -0.05], sunCol: [1.0, 0.96, 0.88], sunInt: 6.8,
+    hemiSky: 0xc2e6ff, hemiGrd: 0xa48c6a, hemiInt: 0.82,
+    fogHex: 0xc8dfe8, fogDens: 0.0046,
+    skyZen: [0.07, 0.32, 0.72], skyMid: [0.28, 0.58, 0.84], skyHor: [0.76, 0.86, 0.92],
+    deepCol: [0.01, 0.26, 0.30],
+  },
+  {
+    id: 2, code: '第三关', name: '残阳大潮', sub: '赤霞急涌 · 巨虾角力',
+    locSub: '南岸玄武岩滩 · 落日大潮 · 距涨潮 04:30',
+    dur: 270, waterMin: 0.24, waterRise: 1.18, waveAmp: 1.38,
+    quota: { lobster: 3, crab: 4, fish: 3, eel: 2 },
+    lobsterHits: 4, lobsterMiss: 2, lobWind: 0.57, lobGate: 0.17, lobHookGate: 0.24, lobShift: true, lobFake: 0.45,
+    crabSpd: 1.26, headlamp: false, biolum: 0.0,
+    sunElev: [0.16, 0.08], sunAz: [0.85, 1.05], sunCol: [1.0, 0.50, 0.22], sunInt: 6.2,
+    hemiSky: 0xdf9878, hemiGrd: 0x6c4230, hemiInt: 0.64,
+    fogHex: 0xc8825a, fogDens: 0.0068,
+    skyZen: [0.14, 0.16, 0.34], skyMid: [0.56, 0.30, 0.28], skyHor: [1.08, 0.44, 0.16],
+    deepCol: [0.04, 0.14, 0.16],
+  },
+  {
+    id: 3, code: '第四关', name: '暮蓝星潮', sub: '头灯夜赶 · 蓝眼泪大潮',
+    locSub: '南岸玄武岩滩 · 暮蓝星夜 · 距涨潮 04:00',
+    dur: 240, waterMin: 0.26, waterRise: 1.26, waveAmp: 1.48,
+    quota: { lobster: 3, crab: 5, fish: 3, eel: 2 },
+    lobsterHits: 5, lobsterMiss: 2, lobWind: 0.53, lobGate: 0.16, lobHookGate: 0.23, lobShift: true, lobFake: 0.55,
+    crabSpd: 1.34, headlamp: true, biolum: 1.0,
+    sunElev: [0.10, 0.04], sunAz: [-0.75, -0.95], sunCol: [0.62, 0.72, 1.0], sunInt: 2.3,
+    hemiSky: 0x3b588c, hemiGrd: 0x222c38, hemiInt: 0.52,
+    fogHex: 0x162436, fogDens: 0.0078,
+    skyZen: [0.02, 0.05, 0.14], skyMid: [0.07, 0.14, 0.28], skyHor: [0.22, 0.24, 0.38],
+    deepCol: [0.01, 0.08, 0.14],
+  },
+];
+
+let stageIndex = 0;
+let stageBest = {};
+try {
+  const sb = JSON.parse(localStorage.getItem('ganhai-stages-v1') || 'null');
+  if (sb && typeof sb === 'object') stageBest = sb;
+} catch (e) {}
+function saveStageBest(idx, scoreVal, cleared) {
+  const cur = stageBest[idx] || { best: 0, cleared: false };
+  cur.best = Math.max(cur.best, scoreVal);
+  if (cleared) cur.cleared = true;
+  stageBest[idx] = cur;
+  try { localStorage.setItem('ganhai-stages-v1', JSON.stringify(stageBest)); } catch (e) {}
+}
+function curStage() { return STAGES[stageIndex] || STAGES[0]; }
 
 const QUALITY_PRESETS = {
   low:    { dpr: 0.95, tex: 512,  shadow: 1024, refl: 0.0,  ssao: 0, vol: 0, fxaa: 0, grass: 0.35, fish: 0.4 },
@@ -1301,6 +1399,12 @@ let lookLast = null;
 const U = {
   uTime: { value: 0 },
   uWaterY: { value: 0.18 },
+  uWaveAmp: { value: 1.0 },
+  uBiolum: { value: 0.0 },
+  uSkyZen: { value: new THREE.Color(0.11, 0.28, 0.56) },
+  uSkyMid: { value: new THREE.Color(0.36, 0.52, 0.68) },
+  uSkyHor: { value: new THREE.Color(0.96, 0.60, 0.34) },
+  uDeepCol: { value: new THREE.Color(0.02, 0.20, 0.22) },
   uSand: { value: null },
   uSandN: { value: null },
   uRock: { value: null },
@@ -1378,6 +1482,12 @@ scene.add(lanternLight);
 const inspectLight = new THREE.PointLight(0xfff1dc, 0.0, 2.5, 1.5);
 inspectLight.position.set(0.05, 0.15, -0.25);
 camera.add(inspectLight);
+
+// Stage 4 Twilight Night-Tide Fisherman Headlamp (聚光头灯)
+const headlamp = new THREE.SpotLight(0xfff0d4, 0.0, 28, Math.PI * 0.26, 0.55, 1.35);
+headlamp.position.set(0, 0.06, 0);
+headlamp.target.position.set(0, -0.04, -6);
+camera.add(headlamp, headlamp.target);
 
 function fatal(err) {
   const el = $('fatal');
@@ -2119,19 +2229,48 @@ function bakeAllTextures() {
     tSrc: { value: tRockfishAlb }, uStep: { value: 1 / 512 }, uStrength: { value: 2.7 },
   });
 
-  // 5f. Moray Eel Dermal Wrinkle & Mucous Pore Normal Map
-  const tEelH = runShader(makeBakedRT(512, 512, false), `
+  // 5f. Moray Eel Green & Honeycomb Leopard Skin Albedo + Dermal Wrinkle Normal Map
+  const tEelGreenAlb = runShader(makeBakedRT(512, 512, true), `
     varying vec2 vUv;
     ${GLSL_NOISE_TILE}
     void main() {
-      float fold = sin(vUv.y * 6.2831853 * 22.0 + pfbm(vUv * 8.0, 8.0) * 3.0) * 0.5 + 0.5;
-      float pore = pfbm(vUv * 48.0, 48.0);
-      float h = clamp(fold * 0.38 + pore * 0.62, 0.0, 1.0);
-      gl_FragColor = vec4(vec3(h), h);
+      float n1 = pfbm(vUv * 12.0, 12.0);
+      float n2 = pfbm(vUv * 32.0 + 2.4, 32.0);
+      vec2 mott = pvoronoi(vUv * 16.0, 16.0);
+      float fold = sin(vUv.x * 6.2831853 * 18.0 + n1 * 2.5) * 0.5 + 0.5;
+      float belly = smoothstep(0.24, 0.05, abs(vUv.y - 0.5));
+      vec3 darkOlive = vec3(0.11, 0.22, 0.10);
+      vec3 emeraldYel = vec3(0.42, 0.54, 0.19);
+      vec3 creamBelly = vec3(0.76, 0.72, 0.48);
+      vec3 col = mix(darkOlive, emeraldYel, smoothstep(0.25, 0.78, n1 * 0.65 + n2 * 0.35));
+      col = mix(col, vec3(0.08, 0.14, 0.07), smoothstep(0.09, 0.0, mott.y) * 0.45);
+      col = mix(col, creamBelly, belly * 0.78);
+      col *= 0.90 + fold * 0.16;
+      float h = clamp(fold * 0.42 + n2 * 0.48 + (1.0 - mott.x) * 0.14, 0.0, 1.0);
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), h);
+    }
+  `);
+  const tEelLeopardAlb = runShader(makeBakedRT(512, 512, true), `
+    varying vec2 vUv;
+    ${GLSL_NOISE_TILE}
+    void main() {
+      float n1 = pfbm(vUv * 10.0, 10.0);
+      vec2 sp1 = pvoronoi(vUv * 14.0 + 1.1, 14.0);
+      vec2 sp2 = pvoronoi(vUv * 26.0 + 3.7, 26.0);
+      float fold = sin(vUv.x * 6.2831853 * 18.0 + n1 * 2.0) * 0.5 + 0.5;
+      float belly = smoothstep(0.22, 0.05, abs(vUv.y - 0.5));
+      vec3 goldBase = mix(vec3(0.76, 0.64, 0.34), vec3(0.92, 0.84, 0.58), n1);
+      vec3 obsidian = vec3(0.07, 0.06, 0.05);
+      float spot = max(smoothstep(0.30, 0.14, sp1.x), smoothstep(0.24, 0.11, sp2.x) * 0.85);
+      vec3 col = mix(goldBase, obsidian, spot * (1.0 - belly * 0.45));
+      col = mix(col, vec3(0.88, 0.82, 0.64), belly * 0.55);
+      col *= 0.90 + fold * 0.14;
+      float h = clamp(fold * 0.38 + pfbm(vUv * 40.0, 40.0) * 0.54, 0.0, 1.0);
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), h);
     }
   `);
   const tEelNrm = runShader(makeBakedRT(512, 512, false), sobelFrag, {
-    tSrc: { value: tEelH }, uStep: { value: 1 / 512 }, uStrength: { value: 1.9 },
+    tSrc: { value: tEelGreenAlb }, uStep: { value: 1 / 512 }, uStrength: { value: 2.0 },
   });
 
   // 6. Woven Bamboo Texture (for Creel & Traps)
@@ -2243,7 +2382,7 @@ function bakeAllTextures() {
     tSandAlb, tSandNrm, tRockAlb, tRockNrm, tWaterNrm,
     tLobsterAlb, tLobsterNrm,
     tMudCrabAlb, tMudCrabNrm, tCrabAlb, tCrabNrm, tFlowerCrabAlb, tFlowerCrabNrm,
-    tGrouperAlb, tGrouperNrm, tRockfishAlb, tRockfishNrm, tEelNrm,
+    tGrouperAlb, tGrouperNrm, tRockfishAlb, tRockfishNrm, tEelGreenAlb, tEelLeopardAlb, tEelNrm,
     tBambooAlb, tWoodAlb, tLensDirt, tFoliageAlb,
   };
 }
@@ -2307,6 +2446,7 @@ function hookWet(mat, keyTag) {
 let ornateShellMat, redShellMat, bellyMat, darkMat, crabMat, flowerCrabMat, kingMat;
 let crabUnderMat, crabOrangeJointMat, crabBlueTipMat, clawTipMat, eyeCorneaMat, toothMat;
 let grouperMat, rockfishMat, grouperFinMat, rockfishFinMat, eelMouthMat;
+let eelGreenMat, eelLeopardMat, eelFinGreenMat, eelFinLeopardMat;
 let skinMat, clothMat, steelMat, bambooMat, boatWoodMat, woodMat, kelpMat, grassMat;
 let holeMat, barnacleMat, musselMat, oysterMat, nacreMat, urchinMat, turboMat, gullMat;
 
@@ -2381,6 +2521,24 @@ function buildMaterials(tex) {
   });
   eelMouthMat = new THREE.MeshPhysicalMaterial({
     color: 0x8a2c38, roughness: 0.18, metalness: 0.02, clearcoat: 0.9, clearcoatRoughness: 0.12,
+  });
+  eelGreenMat = new THREE.MeshPhysicalMaterial({
+    map: tex.tEelGreenAlb, normalMap: tex.tEelNrm, normalScale: new THREE.Vector2(1.1, 1.1),
+    color: 0xffffff, roughness: 0.16, metalness: 0.04,
+    clearcoat: 0.95, clearcoatRoughness: 0.09, envMapIntensity: 1.25,
+  });
+  eelLeopardMat = new THREE.MeshPhysicalMaterial({
+    map: tex.tEelLeopardAlb, normalMap: tex.tEelNrm, normalScale: new THREE.Vector2(1.1, 1.1),
+    color: 0xffffff, roughness: 0.16, metalness: 0.04,
+    clearcoat: 0.95, clearcoatRoughness: 0.09, envMapIntensity: 1.25,
+  });
+  eelFinGreenMat = new THREE.MeshPhysicalMaterial({
+    map: tex.tEelGreenAlb, color: 0x9ec466, roughness: 0.20, metalness: 0.02,
+    transparent: true, opacity: 0.86, side: THREE.DoubleSide, clearcoat: 0.8,
+  });
+  eelFinLeopardMat = new THREE.MeshPhysicalMaterial({
+    map: tex.tEelLeopardAlb, color: 0xdcc47a, roughness: 0.20, metalness: 0.02,
+    transparent: true, opacity: 0.88, side: THREE.DoubleSide, clearcoat: 0.8,
   });
 
   skinMat = new THREE.MeshPhysicalMaterial({
@@ -2473,6 +2631,7 @@ function buildMaterials(tex) {
   [
     ornateShellMat, redShellMat, bellyMat, darkMat, crabMat, flowerCrabMat, kingMat,
     crabUnderMat, crabOrangeJointMat, crabBlueTipMat, clawTipMat, grouperMat, rockfishMat,
+    eelGreenMat, eelLeopardMat,
     boatWoodMat, woodMat, barnacleMat, musselMat, oysterMat, nacreMat, urchinMat, turboMat,
   ].forEach((m, idx) => hookWet(m, String(idx)));
 
@@ -2775,6 +2934,10 @@ const skyMat = new THREE.ShaderMaterial({
   uniforms: {
     uSun: U.uSunDir,
     uTime: U.uTime,
+    uSkyZen: U.uSkyZen,
+    uSkyMid: U.uSkyMid,
+    uSkyHor: U.uSkyHor,
+    uBiolum: U.uBiolum,
     uFog: { value: new THREE.Color(0xd5c0a4) },
     uUnder: { value: 0 },
   },
@@ -2788,10 +2951,8 @@ const skyMat = new THREE.ShaderMaterial({
   `,
   fragmentShader: `
     varying vec3 vDir;
-    uniform vec3 uSun;
-    uniform float uTime;
-    uniform vec3 uFog;
-    uniform float uUnder;
+    uniform vec3 uSun, uSkyZen, uSkyMid, uSkyHor, uFog;
+    uniform float uTime, uBiolum, uUnder;
     float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float n2(vec2 p){
       vec2 i = floor(p), f = fract(p);
@@ -2809,35 +2970,44 @@ const skyMat = new THREE.ShaderMaterial({
       float h = rd.y;
       float mu = max(dot(rd, sd), 0.0);
 
-      // Rayleigh + Golden-Hour Mie sky gradient
-      vec3 zen = vec3(0.11, 0.28, 0.56);
-      vec3 mid = vec3(0.36, 0.52, 0.68);
-      vec3 hor = mix(vec3(0.84, 0.56, 0.38), vec3(1.04, 0.64, 0.30), pow(mu, 2.2));
-      vec3 col = mix(hor, mid, smoothstep(0.0, 0.24, max(h, 0.0)));
-      col = mix(col, zen, smoothstep(0.18, 0.68, max(h, 0.0)));
-      col = mix(vec3(0.45, 0.38, 0.32), col, smoothstep(-0.10, 0.03, h));
+      vec3 hor = mix(uSkyHor * 0.88, uSkyHor * 1.15, pow(mu, 2.2));
+      vec3 col = mix(hor, uSkyMid, smoothstep(0.0, 0.24, max(h, 0.0)));
+      col = mix(col, uSkyZen, smoothstep(0.18, 0.68, max(h, 0.0)));
+      col = mix(uSkyHor * 0.48, col, smoothstep(-0.10, 0.03, h));
 
-      // Multi-layered sunlit coastal clouds
+      // Twinkling coastal stars in Stage 4 Twilight Night Tide!
+      if (uBiolum > 0.1 && h > 0.06) {
+        vec2 sc = floor(rd.xz / (h + 0.18) * 95.0);
+        float sr = hsh(sc);
+        if (sr > 0.992) {
+          float tw = 0.55 + 0.45 * sin(uTime * (2.5 + sr * 5.0) + sr * 80.0);
+          col += vec3(0.82, 0.90, 1.0) * tw * smoothstep(0.06, 0.35, h) * uBiolum * 1.65;
+        }
+      }
+
+      // Multi-layered sunlit/moonlit coastal clouds
       if (h > -0.02) {
         vec2 cuv = rd.xz / (max(h, 0.035) + 0.11) * 0.42 + vec2(uTime * 0.0045, -uTime * 0.002);
         float c1 = fb(cuv);
         float c2 = fb(cuv * 2.4 + vec2(3.1, 1.7) + c1 * 0.45);
         float density = smoothstep(0.48, 0.84, c1 * 0.68 + c2 * 0.38) * smoothstep(0.01, 0.16, h);
-        // Forward-scattered golden cloud rim near sun
         float edge = smoothstep(0.46, 0.62, c1 * 0.68 + c2 * 0.38) * (1.0 - smoothstep(0.64, 0.86, c1 * 0.68 + c2 * 0.38));
-        vec3 cloudLit = mix(vec3(0.62, 0.64, 0.70), vec3(1.06, 0.78, 0.50), 0.38 + 0.62 * pow(mu, 2.5));
+        vec3 cDark = mix(uSkyMid * 0.85, uSkyZen * 1.15, uBiolum);
+        vec3 cBright = mix(uSkyHor * 1.08, vec3(0.45, 0.55, 0.78), uBiolum);
+        vec3 cloudLit = mix(cDark, cBright, 0.35 + 0.65 * pow(mu, 2.4));
         col = mix(col, cloudLit, density * 0.72);
-        col += vec3(1.15, 0.74, 0.38) * edge * pow(mu, 4.0) * smoothstep(0.02, 0.2, h) * 0.55;
+        col += cBright * edge * pow(mu, 4.0) * smoothstep(0.02, 0.2, h) * (0.55 - uBiolum * 0.35);
       }
 
-      // Circumsolar Mie glow + crisp HDR solar disc
-      col += vec3(1.0, 0.58, 0.24) * pow(mu, 9.0) * 0.32;
-      col += vec3(1.0, 0.82, 0.54) * pow(mu, 64.0) * 0.55;
-      col += vec3(1.0, 0.97, 0.90) * smoothstep(0.99935, 0.99985, dot(rd, sd)) * 7.5;
+      // Circumsolar Mie glow + crisp solar / twilight moon disc
+      vec3 sunCol = mix(uSkyHor * 1.15, vec3(0.75, 0.85, 1.0), uBiolum);
+      col += sunCol * pow(mu, 9.0) * (0.32 - uBiolum * 0.18);
+      col += sunCol * pow(mu, 64.0) * (0.55 - uBiolum * 0.25);
+      col += mix(vec3(1.0, 0.97, 0.90), vec3(0.88, 0.94, 1.0), uBiolum) * smoothstep(0.99935, 0.99985, dot(rd, sd)) * (7.5 - uBiolum * 3.5);
 
       // Distant ocean horizon band
       float seaBand = smoothstep(0.025, -0.005, h) * smoothstep(-0.12, -0.01, h);
-      col = mix(col, vec3(0.18, 0.32, 0.36) + vec3(0.6, 0.36, 0.16) * pow(mu, 6.0), seaBand * 0.65);
+      col = mix(col, uSkyZen * 0.7 + sunCol * pow(mu, 6.0) * 0.45, seaBand * 0.65);
 
       if (uUnder > 0.5) col = mix(vec3(0.02, 0.18, 0.21), col, smoothstep(-0.04, 0.38, h));
       col = mix(col, uFog, smoothstep(0.12, -0.06, h) * 0.30);
@@ -2878,6 +3048,11 @@ function buildWater() {
       uResolution: { value: new THREE.Vector2(1, 1) },
       uTime: U.uTime,
       uWaterY: U.uWaterY,
+      uWaveAmp: U.uWaveAmp,
+      uBiolum: U.uBiolum,
+      uSkyZen: U.uSkyZen,
+      uSkyHor: U.uSkyHor,
+      uDeepCol: U.uDeepCol,
       uCam: { value: new THREE.Vector3() },
       uSun: U.uSunDir,
       uNear: { value: 0.07 },
@@ -2888,7 +3063,7 @@ function buildWater() {
     },
     vertexShader: `
       attribute float aGroundY;
-      uniform float uTime, uWaterY;
+      uniform float uTime, uWaterY, uWaveAmp;
       varying vec3 vWorld;
       varying vec3 vGeoNrm;
       varying float vCrest;
@@ -2932,7 +3107,7 @@ function buildWater() {
         float localDepth = uWaterY - aGroundY;
         // Calm waves in shallow sheltered tidepools; shoal slightly over outer sandbars
         float calm = smoothstep(-0.08, 0.55, localDepth);
-        float shoal = calm * (1.0 + 0.25 * exp(-pow((localDepth - 0.65) * 2.0, 2.0)));
+        float shoal = calm * uWaveAmp * (1.0 + 0.25 * exp(-pow((localDepth - 0.65) * 2.0, 2.0)));
         vec3 nrm;
         float cr;
         vec3 disp = gerstner(position.xz, shoal, nrm, cr);
@@ -2947,10 +3122,10 @@ function buildWater() {
     `,
     fragmentShader: `
       uniform sampler2D tScene, tDepth, tRefl, tWaterN;
-      uniform float uReflOn, uTime, uWaterY, uNear, uFar, uFogDensity, uUnder;
+      uniform float uReflOn, uTime, uWaterY, uBiolum, uNear, uFar, uFogDensity, uUnder;
       uniform mat4 uReflMat;
       uniform vec2 uResolution;
-      uniform vec3 uCam, uSun, uFogColor;
+      uniform vec3 uCam, uSun, uFogColor, uSkyZen, uSkyHor, uDeepCol;
       varying vec3 vWorld, vGeoNrm;
       varying float vCrest, vCalm;
 
@@ -2968,11 +3143,10 @@ function buildWater() {
         vec3 sd = normalize(uSun);
         float h = max(rd.y, 0.0);
         float mu = max(dot(rd, sd), 0.0);
-        vec3 zen = vec3(0.11, 0.28, 0.56);
-        vec3 hor = mix(vec3(0.84, 0.56, 0.38), vec3(1.04, 0.64, 0.30), pow(mu, 2.2));
-        vec3 col = mix(hor, zen, smoothstep(0.0, 0.52, h));
-        col += vec3(1.0, 0.65, 0.30) * pow(mu, 18.0) * 0.35;
-        col += vec3(1.0, 0.95, 0.82) * pow(mu, 420.0) * 3.8;
+        vec3 hor = mix(uSkyHor * 0.88, uSkyHor * 1.15, pow(mu, 2.2));
+        vec3 col = mix(hor, uSkyZen, smoothstep(0.0, 0.52, h));
+        col += uSkyHor * pow(mu, 18.0) * 0.32;
+        col += mix(vec3(1.0, 0.95, 0.82), vec3(0.75, 0.88, 1.0), uBiolum) * pow(mu, 420.0) * 3.4;
         return col;
       }
 
@@ -3010,9 +3184,9 @@ function buildWater() {
         refr.g = texture2D(tScene, rUv).g;
         refr.b = texture2D(tScene, clamp(rUv - refrOff * 0.08, 0.001, 0.999)).b;
 
-        // Crystal Beer-Lambert absorption + emerald-teal deep water scattering
+        // Crystal Beer-Lambert absorption + stage-adapted emerald/indigo deep water scattering
         vec3 absorb = exp(-vec3(0.46, 0.11, 0.065) * clamp(thick, 0.0, 8.5));
-        vec3 deepCol = mix(vec3(0.02, 0.17, 0.19), vec3(0.04, 0.28, 0.27), clamp(L.y * 2.0, 0.0, 1.0));
+        vec3 deepCol = uDeepCol * (0.75 + 0.55 * clamp(L.y * 2.0, 0.0, 1.0));
         refr = refr * absorb + deepCol * (1.0 - absorb);
 
         // Planar reflection + sky fallback
@@ -3046,6 +3220,11 @@ function buildWater() {
         float crestFoam = smoothstep(0.70, 1.06, vCrest + (lace - 0.5) * 0.48) * 0.40;
         float totalFoam = clamp(edgeFoam + crestFoam, 0.0, 0.88);
         vec3 foamCol = mix(vec3(0.84, 0.90, 0.89), vec3(1.0, 0.96, 0.90), max(dot(vec3(0.0, 1.0, 0.0), L), 0.0));
+        // Stage 4 Twilight "Blue Tears" (蓝眼泪) glowing bioluminescent surf foam!
+        if (uBiolum > 0.05) {
+          float bioGlow = smoothstep(0.25, 0.85, lace) * (0.65 + 0.35 * sin(uTime * 3.2 + vWorld.x * 1.4));
+          foamCol = mix(foamCol * 0.45, vec3(0.18, 0.92, 1.35) * (0.9 + bioGlow * 1.1), uBiolum);
+        }
         col = mix(col, foamCol, totalFoam);
 
         // Dual-lobe solar specular: broad golden shimmer + crisp sun glitter
@@ -4715,10 +4894,10 @@ function createCreviceFish(species) {
 }
 
 function buildCreviceFishDens(rockMat) {
-  // 5 dramatic Narrow Stone-Gap Crevices (双岩夹缝) in shallow tidal pools & reef flats!
+  // 6 dramatic Narrow Stone-Gap Crevices (双岩夹缝) in shallow tidal pools & mid-south reef!
   const spots = findSpots(
-    (x, z, h, s) => h < 0.16 && h > -0.82 && s < 0.48 && z > -2.5 && z < 16.5 && x > -17 && x < 10,
-    5, 731, 3.6, [-17, 10, -2.5, 16.5],
+    (x, z, h, s) => h < 0.16 && h > -0.82 && s < 0.48 && z > 0.5 && z < 11.5 && x > -10.5 && x < 4.5,
+    6, 731, 3.2, [-10.5, 4.5, 0.5, 11.5],
   );
   spots.forEach((sp, idx) => {
     const species = idx % 2 === 0 ? 'grouper' : 'rockfish';
@@ -4757,208 +4936,155 @@ function buildCreviceFishDens(rockMat) {
   });
 }
 
-/* ---------- 4. 3A ANATOMICAL MORAY EEL (Kelp Trench + Shoreline Rock-Crevice Eels!) ---------- */
-const eelGeo = new THREE.CylinderGeometry(1, 1, 1, 16, 32, true);
-eelGeo.translate(0, 0.5, 0);
-
+/* ---------- 4. 3A FULL-BODY ARTICULATED 1.65M MORAY EEL (East Kelp Trench + East Reef Crevices!) ---------- */
 function buildMoraySkullGeo() {
-  // Sculpted predatory tapered moray upper skull (flattened muscular brow + pointed snout)
   const rings = [
-    { z: -0.055, y:  0.008, rx: 0.044, ry: 0.048, flatBot: 0.5, keelTop: 0.010 },
-    { z:  0.000, y:  0.012, rx: 0.042, ry: 0.045, flatBot: 0.55, keelTop: 0.008 },
-    { z:  0.045, y:  0.011, rx: 0.032, ry: 0.030, flatBot: 0.65 },
-    { z:  0.088, y:  0.008, rx: 0.022, ry: 0.018, flatBot: 0.72 },
-    { z:  0.118, y:  0.006, rx: 0.010, ry: 0.009, flatBot: 0.6 },
+    { z: -0.062, y:  0.008, rx: 0.048, ry: 0.056, flatBot: 0.45, keelTop: 0.012 },
+    { z:  0.000, y:  0.012, rx: 0.044, ry: 0.048, flatBot: 0.52, keelTop: 0.009 },
+    { z:  0.048, y:  0.011, rx: 0.034, ry: 0.032, flatBot: 0.62 },
+    { z:  0.092, y:  0.008, rx: 0.023, ry: 0.019, flatBot: 0.70 },
+    { z:  0.124, y:  0.006, rx: 0.010, ry: 0.009, flatBot: 0.60 },
   ];
   return buildLoftGeo(rings, 14, true, true);
 }
 
 function buildMorayJawGeo() {
-  // Curved elongated lower predatory mandible
   const rings = [
-    { z: -0.015, y:  0.000, rx: 0.032, ry: 0.014 },
-    { z:  0.035, y: -0.004, rx: 0.025, ry: 0.011 },
-    { z:  0.082, y: -0.004, rx: 0.017, ry: 0.009 },
-    { z:  0.108, y:  0.001, rx: 0.008, ry: 0.006 },
+    { z: -0.015, y:  0.000, rx: 0.034, ry: 0.015 },
+    { z:  0.038, y: -0.004, rx: 0.026, ry: 0.012 },
+    { z:  0.086, y: -0.004, rx: 0.018, ry: 0.009 },
+    { z:  0.114, y:  0.001, rx: 0.008, ry: 0.006 },
   ];
   return buildLoftGeo(rings, 10, true, true);
 }
 
-function makeEelMaterial(pts, leopard = false) {
-  const mat = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, roughness: 0.16, metalness: 0.03,
-    clearcoat: 0.92, clearcoatRoughness: 0.10, envMapIntensity: 1.05,
-  });
-  mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uTime = U.uTime;
-    shader.uniforms.uWaterY = U.uWaterY;
-    shader.uniforms.uLeopard = { value: leopard ? 1 : 0 };
-    for (let i = 0; i < 10; i++) shader.uniforms['uP' + i] = { value: pts[i] };
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
-        uniform vec3 uP0,uP1,uP2,uP3,uP4,uP5,uP6,uP7,uP8,uP9;
-        varying vec3 vWPos; varying float vAlong; varying float vDorsal;
-        vec3 eelAt(float t){
-          float x = clamp(t, 0.0, 0.999) * 9.0;
-          float f = fract(x);
-          int i = int(floor(x));
-          vec3 a = uP0; vec3 b = uP1;
-          if (i == 1) { a = uP1; b = uP2; }
-          else if (i == 2) { a = uP2; b = uP3; }
-          else if (i == 3) { a = uP3; b = uP4; }
-          else if (i == 4) { a = uP4; b = uP5; }
-          else if (i == 5) { a = uP5; b = uP6; }
-          else if (i == 6) { a = uP6; b = uP7; }
-          else if (i == 7) { a = uP7; b = uP8; }
-          else if (i >= 8) { a = uP8; b = uP9; }
-          return mix(a, b, f);
-        }`)
-      .replace('#include <begin_vertex>', `
-        float t = clamp(position.y, 0.0, 1.0);
-        vAlong = t;
-        vec3 p = eelAt(t);
-        vec3 p2 = eelAt(min(t + 0.035, 1.0));
-        vec3 tang = normalize(p2 - p + vec3(0.0001, 0.0, 0.0));
-        vec3 upv = abs(tang.y) > 0.92 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
-        vec3 side = normalize(cross(upv, tang));
-        vec3 bin = normalize(cross(tang, side));
-        float rlen = length(position.xz);
-        vec2 rd = rlen > 0.0001 ? position.xz / rlen : vec2(1.0, 0.0);
-        vDorsal = rd.y;
-        float bodyR = mix(0.022, 0.072, smoothstep(0.0, 0.58, t));
-        bodyR *= mix(1.0, 0.56, smoothstep(0.84, 1.0, t));
-        // Continuous undulating dorsal moray fin crest
-        float finWave = sin(t * 24.0 - uTime * 5.0) * 0.008;
-        float fin = max(rd.y, 0.0) * pow(max(rd.y, 0.0), 4.0) * 0.044 * sin(t * 3.14159);
-        vec3 transformed = p + side * (rd.x * bodyR * 0.78 + finWave * step(0.7, rd.y)) + bin * (rd.y * bodyR + fin);`)
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\n');
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\nvarying float vAlong;\nvarying float vDorsal;\nuniform float uTime, uWaterY, uLeopard;\n${CAUSTIC_GLSL}\n`)
-      .replace('#include <map_fragment>', `
-        vec3 ecol;
-        float skinFold = sin(vAlong * 95.0) * 0.04;
-        if (uLeopard > 0.5) {
-          float s1 = sin(vAlong * 64.0 + vWPos.x * 28.0) * cos(vAlong * 36.0 - vWPos.z * 26.0);
-          float s2 = sin(vAlong * 110.0 - vWPos.z * 38.0) * 0.35;
-          ecol = mix(vec3(0.84, 0.72, 0.42), vec3(0.08, 0.07, 0.06), smoothstep(0.14, 0.48, s1 + s2));
-        } else {
-          float spots = sin(vAlong * 48.0 + vWPos.x * 20.0) * sin(vAlong * 22.0 - vWPos.z * 16.0);
-          ecol = mix(vec3(0.12, 0.25, 0.11), vec3(0.46, 0.56, 0.20), smoothstep(-0.15, 0.78, spots));
-          ecol = mix(ecol, vec3(0.72, 0.65, 0.40), smoothstep(0.08, -0.62, vDorsal) * 0.52);
-        }
-        ecol *= 1.0 + skinFold;
-        diffuseColor.rgb *= ecol;`)
-      .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
-        vec3 wn2 = normalize(cross(dFdx(vWPos), dFdy(vWPos)));
-        if (!gl_FrontFacing) wn2 = -wn2;
-        normal = normalize((viewMatrix * vec4(wn2, 0.0)).xyz);`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = 0.10;`)
-      .replace('#include <opaque_fragment>', `
-        float underMask = smoothstep(0.0, 0.35, uWaterY - vWPos.y);
-        outgoingLight += vec3(0.38, 0.76, 0.66) * tideCaustic(vWPos.xz, uTime) * underMask;
-        #include <opaque_fragment>`);
+function buildEelBodySegGeo(segIdx, totalSegs) {
+  // Overlapping sculpted muscular moray trunk segment along Z (-0.072 .. +0.072)
+  const t0 = segIdx / totalSegs;
+  const t1 = (segIdx + 1) / totalSegs;
+  const radAt = (t) => {
+    // Taper smoothly from slender whip tail (t=0) -> thick muscular mid-body (t=0.65) -> firm neck (t=1)
+    const rx = lerp(0.007, 0.052, Math.pow(Math.sin(t * Math.PI * 0.68), 0.72));
+    const ry = lerp(0.016, 0.070, Math.pow(Math.sin(t * Math.PI * 0.68), 0.68));
+    return { rx, ry };
   };
-  mat.customProgramCacheKey = () => 'eel3-' + pts.id;
-  return mat;
+  const rA = radAt(t0), rM = radAt((t0 + t1) * 0.5), rB = radAt(t1);
+  const rings = [
+    { z: -0.072, rx: rA.rx, ry: rA.ry, keelTop: 0.008, u: t0 * 3.0 },
+    { z:  0.000, rx: rM.rx * 1.04, ry: rM.ry * 1.04, keelTop: 0.010, u: (t0 + t1) * 1.5 },
+    { z:  0.072, rx: rB.rx, ry: rB.ry, keelTop: 0.008, u: t1 * 3.0 },
+  ];
+  return buildLoftGeo(rings, 14, segIdx === 0, segIdx === totalSegs - 1);
 }
 
 function placeEel(spot, index, rockMat, isCrevice = false) {
   const leopard = index === 1 || index === 4;
+  const skinM = leopard ? eelLeopardMat : eelGreenMat;
+  const finM = leopard ? eelFinLeopardMat : eelFinGreenMat;
   const group = new THREE.Group();
   const yaw = Math.atan2(START.x - spot.x, START.z - spot.z);
-  group.position.set(spot.x, spot.h + (isCrevice ? 0.16 : 0.28), spot.z);
+  group.position.set(spot.x, spot.h + (isCrevice ? 0.16 : 0.24), spot.z);
   group.rotation.y = yaw;
 
   const critter = new THREE.Group();
   group.add(critter);
-  const pts = Array.from({ length: 10 }, () => new THREE.Vector3());
-  pts.id = 'e' + index;
-  const mat = makeEelMaterial(pts, leopard);
-  const body = new THREE.Mesh(eelGeo, mat);
-  body.frustumCulled = false;
-  body.castShadow = true;
-  body.receiveShadow = true;
-  critter.add(body);
+
+  // Full 1.65m Articulated 15-Segment Muscular Body + Continuous Dorsal & Ventral Tail Fin!
+  const N_SEGS = 15;
+  const pts = Array.from({ length: N_SEGS + 1 }, () => new THREE.Vector3());
+  const segs = [];
+  for (let s = 0; s < N_SEGS; s++) {
+    const tMid = (s + 0.5) / N_SEGS;
+    const segGroup = new THREE.Group();
+    const segGeo = cachedGeo('eel-seg-' + s, () => buildEelBodySegGeo(s, N_SEGS));
+    addMesh(segGeo, skinM, segGroup, true);
+
+    // Continuous tall undulating translucent dorsal fin crest from behind head to tail tip!
+    const finH = 0.044 * Math.sin(tMid * Math.PI * 0.92 + 0.15);
+    const finY = lerp(0.018, 0.068, Math.pow(Math.sin(tMid * Math.PI * 0.68), 0.68));
+    const finGeo = cachedGeo('eel-dfin-' + s, () => new THREE.PlaneGeometry(0.142, finH, 2, 1));
+    const dFin = addMesh(finGeo, finM, segGroup, false);
+    dFin.rotation.y = Math.PI / 2;
+    dFin.position.set(0, finY + finH * 0.42, 0);
+
+    // Lower anal-caudal fin along rear 55% of tail
+    if (tMid < 0.55) {
+      const aFinH = 0.028 * Math.sin((tMid / 0.55) * Math.PI);
+      const aFin = addMesh(new THREE.PlaneGeometry(0.142, aFinH), finM, segGroup, false);
+      aFin.rotation.y = Math.PI / 2;
+      aFin.position.set(0, -(finY * 0.85 + aFinH * 0.4), 0);
+    }
+    critter.add(segGroup);
+    segs.push(segGroup);
+  }
 
   // 3A Sculpted Predatory Moray Skull + Hinged Curved Mandible + 16 Needle Fang Teeth!
   const head = new THREE.Group();
   critter.add(head);
-  const headCol = leopard ? 0xc2a866 : 0x364d28;
-  const snoutMat = new THREE.MeshPhysicalMaterial({
-    color: headCol, normalMap: bakedTex ? bakedTex.tEelNrm : null, normalScale: new THREE.Vector2(0.8, 0.8),
-    roughness: 0.18, clearcoat: 0.90, clearcoatRoughness: 0.12,
-  });
-  hookWet(snoutMat, 'eelsn2-' + index);
-
-  addMesh(cachedGeo('eel-skull', buildMoraySkullGeo), snoutMat, head, true);
-  // Wet fleshy crimson upper palate + upper rows of translucent curved needle fangs
-  const upperMouth = addMesh(new THREE.SphereGeometry(0.024, 10, 8), eelMouthMat, head, false);
-  upperMouth.scale.set(0.85, 0.35, 1.8);
-  upperMouth.position.set(0, -0.004, 0.045);
+  addMesh(cachedGeo('eel-skull', buildMoraySkullGeo), skinM, head, true);
+  const upperMouth = addMesh(new THREE.SphereGeometry(0.026, 10, 8), eelMouthMat, head, false);
+  upperMouth.scale.set(0.85, 0.35, 1.85);
+  upperMouth.position.set(0, -0.005, 0.048);
   for (const s of [-1, 1]) {
     for (let t = 0; t < 4; t++) {
-      const fang = addMesh(new THREE.ConeGeometry(0.0024, 0.015 - t * 0.001, 5), toothMat, head, false);
-      fang.rotation.x = Math.PI + 0.28; // backward-curved predatory moray teeth!
-      fang.position.set(s * (0.019 - t * 0.003), -0.008, 0.042 + t * 0.018);
+      const fang = addMesh(new THREE.ConeGeometry(0.0025, 0.016 - t * 0.001, 5), toothMat, head, false);
+      fang.rotation.x = Math.PI + 0.28;
+      fang.position.set(s * (0.020 - t * 0.003), -0.009, 0.044 + t * 0.019);
     }
-    // Tubular anterior moray nostrils on tip of snout
-    const nost = addMesh(new THREE.CylinderGeometry(0.0022, 0.003, 0.012, 6), snoutMat, head, false);
-    nost.position.set(s * 0.009, 0.016, 0.102);
+    const nost = addMesh(new THREE.CylinderGeometry(0.0024, 0.0032, 0.014, 6), skinM, head, false);
+    nost.position.set(s * 0.010, 0.017, 0.106);
     nost.rotation.x = 0.55;
-    // Fierce golden-amber iris + vertical slit pupil
-    const ring = addMesh(new THREE.SphereGeometry(0.011, 10, 8), new THREE.MeshStandardMaterial({ color: 0xe6be40, roughness: 0.2, metalness: 0.3 }), head, false);
-    ring.position.set(s * 0.025, 0.020, 0.046);
-    const pupil = addMesh(new THREE.SphereGeometry(0.0072, 8, 8), eyeCorneaMat, head, false);
-    pupil.position.set(s * 0.029, 0.021, 0.049);
+    const ring = addMesh(new THREE.SphereGeometry(0.012, 10, 8), new THREE.MeshStandardMaterial({ color: 0xebbf3d, roughness: 0.2, metalness: 0.35 }), head, false);
+    ring.position.set(s * 0.027, 0.021, 0.048);
+    const pupil = addMesh(new THREE.SphereGeometry(0.0076, 8, 8), eyeCorneaMat, head, false);
+    pupil.position.set(s * 0.031, 0.022, 0.051);
   }
 
-  // Articulated Lower Mandible + lower fangs + fleshy inner throat
+  // Articulated Lower Mandible + lower fangs + fleshy inner pharynx
   const jaw = new THREE.Group();
-  jaw.position.set(0, -0.012, 0.005);
+  jaw.position.set(0, -0.013, 0.006);
   head.add(jaw);
-  addMesh(cachedGeo('eel-jaw', buildMorayJawGeo), snoutMat, jaw, false);
-  const lowerTongue = addMesh(new THREE.SphereGeometry(0.022, 8, 6), eelMouthMat, jaw, false);
-  lowerTongue.scale.set(0.8, 0.32, 1.75);
-  lowerTongue.position.set(0, 0.002, 0.044);
+  addMesh(cachedGeo('eel-jaw', buildMorayJawGeo), skinM, jaw, false);
+  const lowerTongue = addMesh(new THREE.SphereGeometry(0.024, 8, 6), eelMouthMat, jaw, false);
+  lowerTongue.scale.set(0.8, 0.32, 1.8);
+  lowerTongue.position.set(0, 0.002, 0.046);
   for (const s of [-1, 1]) {
     for (let t = 0; t < 4; t++) {
-      const fang = addMesh(new THREE.ConeGeometry(0.0022, 0.014, 5), toothMat, jaw, false);
+      const fang = addMesh(new THREE.ConeGeometry(0.0024, 0.015, 5), toothMat, jaw, false);
       fang.rotation.x = -0.26;
-      fang.position.set(s * (0.017 - t * 0.003), 0.008, 0.036 + t * 0.017);
+      fang.position.set(s * (0.018 - t * 0.003), 0.009, 0.038 + t * 0.018);
     }
   }
 
-  // Stone-crevice tunnel shelter vs deep kelp-trench boulder den
-  const hole = addMesh(new THREE.CircleGeometry(0.18, 18), holeMat, group, false);
-  hole.position.set(0, 0, -0.06);
+  // Eastern Reef Cave / Kelp-Trench Boulder Shelter
+  const hole = addMesh(new THREE.CircleGeometry(0.20, 18), holeMat, group, false);
+  hole.position.set(0, 0, -0.08);
   if (isCrevice) {
-    // Open shadowy basalt stone-gap crevice shelter right in shallow reef pools!
-    const lRock = addMesh(getRock(450 + index * 3, 0.52, 3, 0.90), rockMat, group, true);
-    lRock.position.set(-0.62, 0.08, -0.18);
+    const lRock = addMesh(getRock(450 + index * 3, 0.54, 3, 0.90), rockMat, group, true);
+    lRock.position.set(-0.64, 0.08, -0.22);
     lRock.rotation.z = -0.20;
-    const rRock = addMesh(getRock(451 + index * 3, 0.50, 3, 0.90), rockMat, group, true);
-    rRock.position.set(0.62, 0.08, -0.18);
+    const rRock = addMesh(getRock(451 + index * 3, 0.52, 3, 0.90), rockMat, group, true);
+    rRock.position.set(0.64, 0.08, -0.22);
     rRock.rotation.z = 0.20;
-    const roof = addMesh(getRock(452 + index * 3, 0.58, 3, 0.36), rockMat, group, true);
-    roof.position.set(0, 0.56, -0.26);
+    const roof = addMesh(getRock(452 + index * 3, 0.60, 3, 0.36), rockMat, group, true);
+    roof.position.set(0, 0.58, -0.30);
     colliders.push({ x: spot.x - Math.sin(yaw) * 0.25, z: spot.z - Math.cos(yaw) * 0.25, r: 0.64, on: true });
   } else {
-    const rock = new THREE.Mesh(getRock(40 + index * 5, 0.64, 3), rockMat);
-    rock.position.set(0, -0.04, -0.36);
+    const rock = new THREE.Mesh(getRock(40 + index * 5, 0.68, 3), rockMat);
+    rock.position.set(0, -0.04, -0.42);
     rock.castShadow = true;
     rock.receiveShadow = true;
     group.add(rock);
     for (let k = 0; k < 6; k++) {
       const b = addMesh(new THREE.ConeGeometry(0.013, 0.026, 5), barnacleMat, group, false);
-      b.position.set((k - 2.5) * 0.048, 0.13, -0.18);
+      b.position.set((k - 2.5) * 0.048, 0.13, -0.22);
     }
   }
   scene.add(group);
   eels.push({
-    group, critter, pts, head, jaw, body, leopard, isCrevice,
-    phase: 'hide', timer: 1.0 + index * 0.65,
-    expose: 0, targetExpose: 0, caught: false, headWorld: new THREE.Vector3(),
+    group, critter, pts, segs, head, jaw, leopard, isCrevice,
+    phase: 'peek', timer: 1.6 + index * 0.55,
+    expose: 0.72, targetExpose: 0.85, caught: false, headWorld: new THREE.Vector3(),
   });
 }
 
@@ -5047,8 +5173,11 @@ function createTreasureMesh(kind) {
 }
 
 function buildCreatures(rockMat) {
-  // 1. Spiny Lobster Reef Crevice Dens (4 dens on Western Reef)
-  const denSpots = findSpots((x, z, h, s) => x < -3.2 && z > 8.5 && z < 18.2 && h > 0.18 && h < 0.80 && s < 0.55, 4, 11, 3.5, [-20, -3.2, 8.5, 18.5]);
+  // 1. WESTERN REEF TERRITORY (x < -5.8): 5 Spiny Lobster Dens — Strictly separated from Eastern Eels!
+  let denSpots = findSpots((x, z, h, s) => x < -5.8 && z > 8.0 && z < 19.5 && h > 0.16 && h < 0.95 && s < 0.58, 5, 11, 3.1, [-21.5, -5.8, 8.0, 19.5]);
+  if (denSpots.length < 4) {
+    denSpots = denSpots.concat(findSpots((x, z, h, s) => x < -5.2 && z > 5.0 && z < 19.5 && h > 0.14 && h < 1.05, 5 - denSpots.length, 47, 2.8, [-21.5, -5.2, 5.0, 19.5]));
+  }
   denSpots.forEach((sp, i) => {
     const group = new THREE.Group();
     const yaw = Math.atan2(START.x - sp.x, START.z - sp.z);
@@ -5087,10 +5216,10 @@ function buildCreatures(rockMat) {
     });
   });
 
-  // 2. Flip-able Flat Reef Stones with 3A Crabs Underneath (8 stones)
-  let rockSpots = findSpots((x, z, h, s) => h > 0.42 && h < 1.18 && s < 0.30 && z > -4.8 && z < 10.5 && x > -15 && x < 14, 8, 21, 3.0, [-15, 14, -4.8, 10.5]);
-  if (rockSpots.length < 6) {
-    rockSpots = rockSpots.concat(findSpots((x, z, h, s) => h > 0.35 && h < 1.25 && s < 0.4, 8 - rockSpots.length, 99, 2.5));
+  // 2. MID-BEACH FLAT STONES (x: -13..7.5, z: -4.8..8.8): 9 Flip-able Crab Rocks!
+  let rockSpots = findSpots((x, z, h, s) => h > 0.42 && h < 1.20 && s < 0.30 && z > -4.8 && z < 8.8 && x > -13.0 && x < 7.5, 9, 21, 2.8, [-13.0, 7.5, -4.8, 8.8]);
+  if (rockSpots.length < 7) {
+    rockSpots = rockSpots.concat(findSpots((x, z, h, s) => h > 0.35 && h < 1.25 && s < 0.4 && x > -14 && x < 9, 9 - rockSpots.length, 99, 2.4, [-14, 9, -5, 10]));
   }
   rockSpots.forEach((sp, i) => {
     const big = i === 0 || i === 4;
@@ -5140,13 +5269,13 @@ function buildCreatures(rockMat) {
   // 3. Stone-Gap Crevice Fish Dens (5 narrow rocky crevices hiding Tiger Grouper & Marbled Rockfish!)
   buildCreviceFishDens(rockMat);
 
-  // 4. Underwater Kelp-Trench Moray Eels (3) + Shallow Basalt Stone-Crevice Eels (2)!
-  const deepEelSpots = findSpots((x, z, h) => h < -0.88 && h > -1.95 && z > 7.5 && z < 21 && x > 4.8 && x < 13.5, 3, 33, 2.5, [4.8, 13.5, 7.5, 21]);
+  // 4. EASTERN DEEP KELP TRENCH & EASTERN REEF WATER CREVICES (x > 6.8): 5 Full-Body Moray Eels (14m+ from West Lobsters!)
+  const deepEelSpots = findSpots((x, z, h) => h < -0.82 && h > -1.98 && z > 7.0 && z < 21.5 && x > 6.8 && x < 14.2, 3, 33, 2.6, [6.8, 14.2, 7.0, 21.5]);
   deepEelSpots.forEach((sp, i) => placeEel(sp, i, rockMat, false));
 
   const crevEelSpots = findSpots(
-    (x, z, h, s) => h < 0.08 && h > -0.78 && s < 0.45 && !fishDens.some((f) => Math.hypot(f.x - x, f.z - z) < 3.2),
-    2, 344, 4.5, [-15, 7, 1.5, 16],
+    (x, z, h, s) => h < 0.14 && h > -0.82 && s < 0.52 && x > 10.5 && x < 19.5 && z > 4.5 && z < 16.5 && !deepEelSpots.some((e) => Math.hypot(e.x - x, e.z - z) < 3.0),
+    2, 344, 3.6, [10.5, 19.5, 4.5, 16.5],
   );
   crevEelSpots.forEach((sp, i) => placeEel(sp, deepEelSpots.length + i, rockMat, true));
 
@@ -5307,7 +5436,7 @@ function setPrompt(key, text, sub, on, ring = 0) {
   $('promptRing').style.strokeDashoffset = String(100.53 * (1 - clamp(ring, 0, 1)));
 }
 
-function setQte(on, label, sub, bead, g0, g1, c0, c1, hits, misses, hot, danger) {
+function setQte(on, label, sub, bead, g0, g1, c0, c1, hits, needHits, misses, maxMiss, hot, danger) {
   const el = $('qte');
   el.classList.toggle('on', on);
   el.classList.toggle('hot', !!hot);
@@ -5319,10 +5448,16 @@ function setQte(on, label, sub, bead, g0, g1, c0, c1, hits, misses, hot, danger)
   $('qteGate').style.width = ((g1 - g0) * 100) + '%';
   $('qteCore').style.left = (c0 * 100) + '%';
   $('qteCore').style.width = ((c1 - c0) * 100) + '%';
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     const pip = $('pip' + i);
-    pip.className = i < hits ? 'on' : (i < hits + misses ? 'bad' : '');
+    if (!pip) continue;
+    pip.hidden = i >= needHits;
+    pip.className = i < hits ? 'on' : '';
   }
+  const rem = Math.max(0, maxMiss - misses);
+  $('qteMeta').innerHTML = misses > 0
+    ? `进度 ${hits}/${needHits} · <b>剩余容错 ${rem}/${maxMiss}</b>`
+    : `进度 ${hits}/${needHits} · 剩余容错 ${rem}/${maxMiss}`;
   $('btnBrace').classList.toggle('show', on);
 }
 
@@ -5509,8 +5644,8 @@ function currentTarget() {
     }
   }
   for (const e of eels) {
-    if (e.caught || (e.phase !== 'peek' && e.phase !== 'lunge')) continue;
-    consider('eel', e.headWorld, 2.95 + reachBonus * 0.5, 0.35, e);
+    if (e.caught || (e.phase !== 'peek' && e.phase !== 'warn' && e.phase !== 'lunge')) continue;
+    consider('eel', e.headWorld, 3.05 + reachBonus * 0.5, 0.36, e);
   }
   for (const fd of fishDens) {
     if (fd.caught || fd.phase === 'spooked') continue;
@@ -5546,12 +5681,16 @@ function onUseDown() {
     action = { type: 'lift', rock: t.ref, t: 0 };
     audio.scrape();
   } else if (t.kind === 'lobster') {
+    const st = curStage();
     const hasHook = activeTool === 2;
+    const width = hasHook ? st.lobHookGate : st.lobGate;
+    const g0 = 0.62;
     action = {
       type: 'lobster', den: t.ref, phase: 'reach', timer: 0,
-      hits: 0, misses: 0, perfects: 0, wind: 0, braced: false,
-      g0: hasHook ? 0.53 : 0.60, g1: hasHook ? 0.93 : 0.90,
-      c0: 0.69, c1: 0.81, hasHook,
+      hits: 0, needHits: st.lobsterHits, misses: 0, maxMiss: st.lobsterMiss,
+      perfects: 0, wind: 0, windDur: st.lobWind, braced: false, faked: false,
+      g0, g1: g0 + width, c0: g0 + width * 0.30, c1: g0 + width * 0.70,
+      width, hasHook,
     };
     audio.click();
   } else if (t.kind === 'crab') {
@@ -5571,9 +5710,26 @@ function onUseUp() {
   }
 }
 
+function rollLobsterRound(a) {
+  const st = curStage();
+  // Shifting amber timing window on higher stages + accelerating final pulls!
+  const g0 = st.lobShift ? (0.38 + Math.random() * (0.88 - a.width - 0.38)) : (0.58 + (a.hits % 2) * 0.06);
+  a.g0 = g0;
+  a.g1 = Math.min(0.94, g0 + a.width);
+  a.c0 = a.g0 + (a.g1 - a.g0) * 0.30;
+  a.c1 = a.g0 + (a.g1 - a.g0) * 0.70;
+  a.windDur = Math.max(0.42, st.lobWind * (1 - a.hits * 0.07));
+  a.faked = false;
+}
+
 function braceLobster() {
-  if (!action || action.type !== 'lobster' || action.phase !== 'wind') return;
-  const p = action.wind / 0.74;
+  if (!action || action.type !== 'lobster') return;
+  if (action.phase === 'fake') {
+    failLobster('被大龙虾假动作晃了一下！等白针真正冲出再顶！');
+    return;
+  }
+  if (action.phase !== 'wind') return;
+  const p = action.wind / action.windDur;
   action.braced = true;
   if (p >= action.g0 && p <= action.g1) {
     const isPerf = p >= action.c0 && p <= action.c1;
@@ -5581,20 +5737,23 @@ function braceLobster() {
     if (isPerf) {
       action.perfects++;
       audio.perfect();
-      shake = Math.min(1, shake + 0.14);
+      shake = Math.min(1, shake + 0.16);
     } else {
       audio.click();
-      shake = Math.min(1, shake + 0.08);
+      shake = Math.min(1, shake + 0.10);
     }
     action.phase = 'hold';
     action.timer = 0;
     action.wind = 0;
     action.braced = false;
     const d = action.den;
-    splashAt(d.x, d.z, 0.5);
-    if (action.hits >= 3) catchLobster(d, action.perfects);
+    splashAt(d.x, d.z, 0.65);
+    if (action.hits >= action.needHits) catchLobster(d, action.perfects);
+    else rollLobsterRound(action);
   } else if (p < action.g0) {
-    failLobster('早了一拍！等游标滑进琥珀窗口再顶住。');
+    failLobster('太早出手了！盯住白针滑进琥珀窗口再顶住。');
+  } else {
+    failLobster('慢了一拍，龙虾尾扇挣脱了一寸！');
   }
 }
 
@@ -5605,13 +5764,14 @@ function failLobster(msg) {
   action.timer = 0;
   action.wind = 0;
   action.braced = false;
-  shake = Math.min(1, shake + 0.52);
-  hurtPulse = Math.min(1, hurtPulse + 0.4);
+  shake = Math.min(1, shake + 0.56);
+  hurtPulse = Math.min(1, hurtPulse + 0.45);
   audio.slap();
   const d = action.den;
-  splashAt(d.x, d.z, 1.1);
+  splashAt(d.x, d.z, 1.15);
   coach('', msg);
-  if (action.misses >= 3) escapeLobster(d);
+  if (action.misses >= action.maxMiss) escapeLobster(d);
+  else rollLobsterRound(action);
 }
 
 function escapeLobster(den) {
@@ -5678,7 +5838,7 @@ function tryEel(e) {
     coach('crouch-crev', '按 C 俯身蹲低看清石缝里的海鳗再出手！');
     return;
   }
-  const safe = e.phase === 'peek' && e.expose > 0.34 && e.expose < 0.86;
+  const safe = (e.phase === 'peek' || e.phase === 'warn') && e.expose > 0.30;
   if (safe) {
     e.caught = true;
     e.phase = 'caught';
@@ -5805,7 +5965,8 @@ function updateCreatures(dt) {
       ant.tip.rotation.x = ant.b;
     });
     if (!d.caught && d.escaping <= 0) {
-      const peek = struggling ? -0.10 + action.hits * 0.08 : (d.cooldown > 0 ? -0.52 : -0.22);
+      const pullFrac = struggling ? (action.hits / Math.max(1, action.needHits)) : 0;
+      const peek = struggling ? lerp(-0.14, 0.14, pullFrac) : (d.cooldown > 0 ? -0.52 : -0.22);
       d.lobster.root.position.z = damp(d.lobster.root.position.z, peek, 4, dt);
     }
     if (d.escaping > 0) {
@@ -5849,7 +6010,7 @@ function updateCreatures(dt) {
         c.state = 'run';
         c.timer = 4.6 + Math.random() * 1.2;
         const away = Math.atan2(c.group.position.x - player.x, c.group.position.z - player.z) + (Math.random() - 0.5) * 0.9;
-        const sp = (c.big ? 1.15 : c.variant === 'flower' ? 1.72 : 1.50) + Math.random() * 0.35;
+        const sp = (c.big ? 1.15 : c.variant === 'flower' ? 1.72 : 1.50) * curStage().crabSpd + Math.random() * 0.32;
         c.vx = Math.sin(away) * sp;
         c.vz = Math.cos(away) * sp;
       }
@@ -5928,40 +6089,66 @@ function updateCreatures(dt) {
     f.root.getWorldPosition(fd.worldPos);
   }
 
-  // 3. Eels in the Deep Kelp Channel
+  // 3. Full-Body 1.65m Articulated Moray Eels (East Deep Kelp Trench + East Reef Crevices!)
   for (const e of eels) {
     if (!e.caught) {
       e.timer -= dt;
-      if (e.phase === 'hide' && e.timer <= 0) { e.phase = 'peek'; e.timer = 1.85; e.targetExpose = 0.74; }
-      else if (e.phase === 'peek' && e.timer <= 0) { e.phase = 'lunge'; e.timer = 0.42; e.targetExpose = 1.06; }
-      else if (e.phase === 'lunge' && e.timer <= 0) { e.phase = 'retreat'; e.timer = 0.55; e.targetExpose = 0; }
-      else if (e.phase === 'retreat' && e.timer <= 0) { e.phase = 'hide'; e.timer = 1.4 + Math.random() * 1.4; e.targetExpose = 0; }
-      e.expose = damp(e.expose, e.targetExpose, e.phase === 'lunge' ? 11 : 3.6, dt);
-      e.jaw.rotation.x = damp(e.jaw.rotation.x, e.phase === 'lunge' ? 0.68 : 0.04, 14, dt);
+      if (e.phase === 'hide' && e.timer <= 0) { e.phase = 'peek'; e.timer = 2.75; e.targetExpose = 0.88; }
+      else if (e.phase === 'peek' && e.timer <= 0) { e.phase = 'warn'; e.timer = 0.46; e.targetExpose = 0.96; }
+      else if (e.phase === 'warn' && e.timer <= 0) { e.phase = 'lunge'; e.timer = 0.52; e.targetExpose = 1.08; }
+      else if (e.phase === 'lunge' && e.timer <= 0) { e.phase = 'retreat'; e.timer = 0.65; e.targetExpose = 0.18; }
+      else if (e.phase === 'retreat' && e.timer <= 0) { e.phase = 'hide'; e.timer = 1.1 + Math.random() * 1.1; e.targetExpose = 0.16; }
+      e.expose = damp(e.expose, e.targetExpose, e.phase === 'lunge' ? 10 : 3.2, dt);
+      const jawTgt = e.phase === 'lunge' ? 0.74 : e.phase === 'warn' ? 0.28 : 0.05;
+      e.jaw.rotation.x = damp(e.jaw.rotation.x, jawTgt, 14, dt);
     } else {
       e.expose = 1;
-      e.jaw.rotation.x = 0.18 + Math.sin(simClock * 18) * 0.22;
+      e.jaw.rotation.x = 0.22 + Math.sin(simClock * 16) * 0.24;
     }
-    const length = 1.45;
-    for (let i = 0; i < 10; i++) {
-      const t = i / 9;
+
+    const N = e.segs.length; // 15 segments -> 16 spine points
+    const totalLen = 1.65;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N; // 0 = tail tip .. 1 = head
       if (e.caught && present && present.group === e.critter) {
-        const w = Math.sin(t * 9 + simClock * 15) * 0.048;
-        e.pts[i].set(w, -0.04 + Math.sin(t * Math.PI) * 0.035, -0.05 - t * 0.44);
+        // Dramatic writhing S-coiled FULL 1.35m moray body right in front of the player!
+        const sx = (t - 0.52) * 0.48 + Math.sin(t * 7.5 + simClock * 11) * 0.075;
+        const sy = Math.cos(t * 6.2 + simClock * 9) * 0.065 - (1 - t) * 0.14;
+        const sz = Math.sin(t * 4.5 + simClock * 8) * 0.08;
+        e.pts[i].set(sx, sy, sz);
       } else {
-        const along = (t - 1) * length + e.expose * 1.10 - 0.06;
-        const wave = Math.sin(t * 9.5 - simClock * 4.2) * 0.075 * e.expose * t;
-        const lift = Math.sin(t * Math.PI) * 0.055 * e.expose;
+        // Slither far out of cave with >1.2m of full S-curving muscular spotted body clearly visible!
+        const along = (t - 1) * totalLen + e.expose * 1.38 - 0.06;
+        const amp = (0.04 + 0.11 * Math.sin(t * Math.PI)) * e.expose;
+        const wave = Math.sin(t * 8.2 - simClock * 3.8 + e.group.position.x) * amp;
+        const lift = Math.sin(t * Math.PI) * 0.07 * e.expose;
         e.pts[i].set(wave, lift, along);
       }
     }
-    e.head.position.copy(e.pts[9]);
-    _v.copy(e.pts[9]).sub(e.pts[8]);
-    if (_v.lengthSq() > 1e-6) e.head.quaternion.setFromUnitVectors(_z, _v.normalize());
-    e.body.visible = e.expose > 0.08 || e.caught;
-    e.head.visible = e.body.visible;
-    e.head.getWorldPosition(e.headWorld);
-    if (!e.caught && Math.random() < dt * (e.phase === 'hide' ? 2.2 : 6.5)) {
+
+    const vis = e.expose > 0.06 || e.caught;
+    e.critter.visible = vis;
+    if (vis) {
+      for (let s = 0; s < N; s++) {
+        const p0 = e.pts[s], p1 = e.pts[s + 1];
+        const seg = e.segs[s];
+        seg.position.set((p0.x + p1.x) * 0.5, (p0.y + p1.y) * 0.5, (p0.z + p1.z) * 0.5);
+        _v.copy(p1).sub(p0);
+        const segLen = _v.length();
+        if (segLen > 1e-5) {
+          _v.multiplyScalar(1 / segLen);
+          seg.quaternion.setFromUnitVectors(_z, _v);
+        }
+        // Hide rear tail segments buried deep behind the back rock wall
+        seg.visible = e.caught || p1.z > -0.42;
+      }
+      e.head.position.copy(e.pts[N]);
+      _v.copy(e.pts[N]).sub(e.pts[N - 1]);
+      if (_v.lengthSq() > 1e-6) e.head.quaternion.setFromUnitVectors(_z, _v.normalize());
+      e.head.getWorldPosition(e.headWorld);
+    }
+
+    if (!e.caught && Math.random() < dt * (e.phase === 'hide' ? 2.0 : 5.5)) {
       const p = e.headWorld;
       burst(p.x, p.y + 0.05, p.z, 1, {
         speed: 0.14, up: 0.78, life: 0.95, g: 0.45, color: [0.72, 0.94, 0.96],
@@ -5980,20 +6167,41 @@ function updateCreatures(dt) {
     }
   }
 
-  // 5. Active Actions (Lobster QTE & Rock Lift)
+  // 5. Active Actions (Tougher Multi-Stage Lobster Boss Tug-of-War & Rock Lift)
   if (action && action.type === 'lobster') {
     const a = action;
+    const st = curStage();
     if (a.phase === 'reach') {
       a.timer += dt;
       if (a.timer > 0.34) { a.phase = 'hold'; a.timer = 0; }
     } else if (a.phase === 'hold') {
       a.timer += dt;
-      const need = a.hits === 0 ? 0.52 : 0.64;
-      if (a.timer > need) { a.phase = 'wind'; a.wind = 0; a.braced = false; }
+      const need = a.hits === 0 ? 0.50 : (0.45 + (a.hits % 2) * 0.24);
+      if (a.timer > need) {
+        // Stages 2-4: occasional sneaky fake-out antenna twitch before the real surge!
+        if (!a.faked && a.hits > 0 && Math.random() < st.lobFake) {
+          a.faked = true;
+          a.phase = 'fake';
+          a.timer = 0;
+          audio.splash(0.35);
+          shake = Math.min(1, shake + 0.09);
+        } else {
+          a.phase = 'wind';
+          a.wind = 0;
+          a.braced = false;
+        }
+      }
+    } else if (a.phase === 'fake') {
+      a.timer += dt;
+      if (a.timer > 0.42) {
+        a.phase = 'wind';
+        a.wind = 0;
+        a.braced = false;
+      }
     } else if (a.phase === 'wind') {
       a.wind += dt;
-      if (a.wind > 0.74 && !a.braced) failLobster('没顶住龙虾甩尾！');
-      else if (a.wind > 0.74) { a.phase = 'hold'; a.timer = 0; a.wind = 0; }
+      if (a.wind > a.windDur && !a.braced) failLobster('没顶住大龙虾暴烈甩尾！');
+      else if (a.wind > a.windDur) { a.phase = 'hold'; a.timer = 0; a.wind = 0; }
     }
   }
   if (action && action.type === 'lift') {
@@ -6110,12 +6318,13 @@ function updateWorld(dt) {
   simClock += simDt;
   U.uTime.value = simClock;
 
-  // Dynamic Tide & Morning-to-Midday Golden Progression
+  const st = curStage();
+  // Dynamic Tide & Stage-Driven Lighting Progression
   if (mode === 'play') {
     playTime += dt;
     const k = smoothstep(0, 1, playTime / TIDE_DUR);
-    waterY = 0.18 + k * 1.04;
-    if (!bannerShown && playTime > TIDE_DUR - 60) {
+    waterY = st.waterMin + k * st.waterRise;
+    if (!bannerShown && playTime > TIDE_DUR - 55) {
       bannerShown = true;
       showBanner('潮水回涌');
       coach('tide-warn', '大潮正在快速漫上岩滩！抓紧收尾，或回到北岸木船旁按 E 上岸。');
@@ -6125,25 +6334,36 @@ function updateWorld(dt) {
       showBanner('大潮将至');
     }
     if (!ended && playTime > TIDE_DUR + 6) endRound('tide');
+  } else {
+    waterY = st.waterMin;
   }
   U.uWaterY.value = waterY;
 
-  // Dynamic sun arc as the morning tide rolls in (dramatic golden cross-lighting across beach & sea stacks!)
+  // Dynamic sun/moon arc driven by active stage
   const dayProg = mode === 'play' ? clamp(playTime / TIDE_DUR, 0, 1) : 0.08;
-  const sunElev = lerp(0.24, 0.52, dayProg);
-  const sunAz = lerp(0.62, 0.28, dayProg);
+  const sunElev = lerp(st.sunElev[0], st.sunElev[1], dayProg);
+  const sunAz = lerp(st.sunAz[0], st.sunAz[1], dayProg);
   sunDir.set(Math.cos(sunElev) * Math.cos(sunAz), Math.sin(sunElev), Math.cos(sunElev) * Math.sin(sunAz)).normalize();
-  sun.color.setRGB(1.0, lerp(0.76, 0.91, dayProg), lerp(0.52, 0.76, dayProg));
-  sun.intensity = lerp(6.5, 5.8, dayProg);
+  sun.color.setRGB(st.sunCol[0], st.sunCol[1], st.sunCol[2]);
+  sun.intensity = st.sunInt;
+  headlamp.intensity = (st.headlamp && mode === 'play') ? 16.0 : 0.0;
 
-  // Underwater suspended marine-snow / plankton motes when submerged
-  if (mode === 'play' && eyeSubmerged() && Math.random() < dt * 24) {
+  // Underwater marine-snow & Stage 4 bioluminescent shoreline sparkles
+  if (mode === 'play' && eyeSubmerged() && Math.random() < dt * 22) {
     burst(
       player.x + (Math.random() - 0.5) * 4.5,
       player.eye + (Math.random() - 0.5) * 1.6,
       player.z + (Math.random() - 0.5) * 4.5,
       1,
-      { speed: 0.06, up: 0.04, life: 1.8, g: 0.02, spread: 0.2, color: [0.58, 0.92, 0.88] },
+      { speed: 0.06, up: 0.04, life: 1.8, g: 0.02, spread: 0.2, color: st.biolum > 0.5 ? [0.25, 0.92, 1.0] : [0.58, 0.92, 0.88] },
+    );
+  } else if (st.biolum > 0.5 && Math.random() < dt * 10) {
+    burst(
+      player.x + (Math.random() - 0.5) * 14,
+      waterY + 0.08,
+      player.z + (Math.random() - 0.5) * 14,
+      1,
+      { speed: 0.12, up: 0.28, life: 1.5, g: 0.05, spread: 0.3, color: [0.22, 0.88, 1.0] },
     );
   }
 
@@ -6467,8 +6687,9 @@ function updateCamera(dt) {
   wasSubmerged = under;
   if (!under && lensWet > 0) lensWet = Math.max(0, lensWet - dt * 0.24);
 
-  scene.fog.color.set(under ? 0x0a444d : 0xd9c2a2);
-  scene.fog.density = under ? 0.064 : 0.0062;
+  const st = curStage();
+  scene.fog.color.set(under ? (st.biolum > 0.5 ? 0x052838 : 0x0a444d) : st.fogHex);
+  scene.fog.density = under ? 0.064 : st.fogDens;
   skyMat.uniforms.uFog.value.copy(scene.fog.color);
   skyMat.uniforms.uUnder.value = under ? 1 : 0;
 
@@ -6572,11 +6793,12 @@ function updateHUD() {
       } else if (tgt.kind === 'crab') {
         setPrompt('E', activeTool === 1 ? '精钢蟹钳稳夹' : '徒手快抓', tgt.ref.big && activeTool !== 1 ? '小心巨螯夹手！[2] 换蟹钳' : '趁它钻沙前抓牢', true, 0);
       } else if (tgt.kind === 'eel') {
-        if (!tgt.ref.isCrevice && !eyeSubmerged()) setPrompt('C', '潜蹲入水', '让水面没过眼睛再捉深沟海鳗', true, 0);
-        else if (tgt.ref.isCrevice && player.crouch < 0.35 && !eyeSubmerged()) setPrompt('C', '俯身蹲低', '蹲低看清石头夹缝里的海鳗', true, 0);
-        else if (tgt.ref.phase === 'lunge') setPrompt('×', '张嘴露齿 · 别碰！', '等它下一次闭嘴探头', true, 0);
-        else setPrompt('E', '趁闭嘴一把擒住', tgt.ref.leopard ? '稀有豹纹海鳗！' : (tgt.ref.isCrevice ? '石缝绿裸胸鳝正探头' : '深沟绿裸胸鳝正探头'), true, 0);
-        coach('eel', '海鳗警觉极高，潜蹲后唯独它闭嘴探头时才可出手！');
+        if (!tgt.ref.isCrevice && !eyeSubmerged()) setPrompt('C', '潜蹲入水', '让水面没过眼睛再捉东沟海鳗', true, 0);
+        else if (tgt.ref.isCrevice && player.crouch < 0.35 && !eyeSubmerged()) setPrompt('C', '俯身蹲低', '蹲低看清东礁石缝里的海鳗', true, 0);
+        else if (tgt.ref.phase === 'lunge') setPrompt('×', '张嘴露齿 · 别碰！', '等它合嘴再抓', true, 0);
+        else if (tgt.ref.phase === 'warn') setPrompt('E', '快抓！它正准备张嘴', tgt.ref.leopard ? '稀有豹纹海鳗！' : '绿裸胸鳝正抬头', true, 0);
+        else setPrompt('E', '趁闭嘴一把擒住', tgt.ref.leopard ? '东沟稀有豹纹海鳗！' : '东沟绿裸胸鳝正游出洞口', true, 0);
+        coach('eel', '海鳗盘踞在东侧深水海带沟与东礁水缝，修长身躯游出洞口且闭嘴时即可一举擒获！');
       } else if (tgt.kind === 'fish') {
         const isRock = tgt.ref.species === 'rockfish';
         if (tgt.ref.expose < 0.32) setPrompt('—', '缩在石缝深处', '稳住别跑，等它慢慢探出头', true, 0);
@@ -6595,31 +6817,111 @@ function updateHUD() {
   }
   if (!prompted) setPrompt('', '', '', false, 0);
 
-  // Lobster QTE HUD
+  // Lobster Boss QTE HUD (3..5 dynamic rounds, shifting window & fake-out warning!)
   const lobster = action && action.type === 'lobster';
   if (lobster && action.phase === 'wind') {
-    const p = clamp(action.wind / 0.74, 0, 1);
+    const p = clamp(action.wind / action.windDur, 0, 1);
     const inGate = p >= action.g0 && p <= action.g1;
     const inCore = p >= action.c0 && p <= action.c1;
     setQte(
       true,
-      inCore ? '完美时机 · 顶住！' : inGate ? '就是现在！' : '蓄力甩尾…',
-      action.hasHook ? '龙虾铁钩加持 · 空格 / 右键顶住' : '空格 / 右键顶住（按 R 放手）',
-      p, action.g0, action.g1, action.c0, action.c1, action.hits, action.misses, inGate, p > action.g1,
+      inCore ? '完美时机 · 顶住！' : inGate ? '就是现在！' : '大龙虾暴烈甩尾…',
+      action.hasHook ? '龙虾铁钩加持 · 空格 / 右键顶住' : '徒手窗口极窄！按 空格 / 右键顶住（R 放手）',
+      p, action.g0, action.g1, action.c0, action.c1, action.hits, action.needHits, action.misses, action.maxMiss, inGate, p > action.g1,
+    );
+  } else if (lobster && action.phase === 'fake') {
+    setQte(
+      true,
+      '触须微抖 · 稳住别按！',
+      '大龙虾在做假动作诱骗！等白针真正滑出',
+      0.03, action.g0, action.g1, action.c0, action.c1, action.hits, action.needHits, action.misses, action.maxMiss, false, true,
     );
   } else if (lobster) {
     setQte(
       true,
-      action.phase === 'reach' ? '正在探入暗缝…' : '稳住手腕 · 等它甩尾',
-      `已顶住 ${action.hits}/3 次 · 留意触须瞬间绷紧`,
-      0, action.g0, action.g1, action.c0, action.c1, action.hits, action.misses, false, false,
+      action.phase === 'reach' ? '正在探入西礁暗缝…' : '握紧螯背 · 准备迎战甩尾',
+      `西礁巨虾角力中 · 需连顶 ${action.needHits} 次`,
+      0, action.g0, action.g1, action.c0, action.c1, action.hits, action.needHits, action.misses, action.maxMiss, false, false,
     );
   } else {
-    setQte(false, '', '', 0, 0.6, 0.9, 0.69, 0.81, 0, 0, false, false);
+    setQte(false, '', '', 0, 0.6, 0.9, 0.69, 0.81, 0, 3, 0, 2, false, false);
   }
 }
 
-/* ================= MENUS, COMPENDIUM & FLOW ================= */
+/* ================= MULTI-STAGE CAMPAIGN, MENUS & COMPENDIUM ================= */
+let envTexCache = null;
+function rebuildStageEnv() {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  envScene.add(new THREE.Mesh(new THREE.SphereGeometry(85, 20, 14), skyMat));
+  const st = curStage();
+  const grdCol = st.biolum > 0.5 ? 0x1e2838 : 0x7a654f;
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({ color: grdCol }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -1;
+  envScene.add(ground);
+  if (envTexCache) envTexCache.dispose();
+  envTexCache = pmrem.fromScene(envScene, 0.035, 0.2, 90).texture;
+  scene.environment = envTexCache;
+  if ('environmentIntensity' in scene) scene.environmentIntensity = st.biolum > 0.5 ? 0.55 : 0.92;
+  pmrem.dispose();
+}
+
+function renderStageBar() {
+  const bar = $('stageBar');
+  if (!bar) return;
+  bar.innerHTML = STAGES.map((st) => {
+    const rec = stageBest[st.id];
+    const qStr = `虾${st.quota.lobster} 蟹${st.quota.crab} 鱼${st.quota.fish} 鳗${st.quota.eel}`;
+    return `<button type="button" class="stage-card${st.id === stageIndex ? ' active' : ''}" data-stage="${st.id}">
+      <div class="st-num"><span>${st.code}</span><em>${rec && rec.cleared ? '★ 已通关' : (rec && rec.best ? rec.best + '分' : '待挑战')}</em></div>
+      <b>${st.name}</b>
+      <small>${st.sub}<br>${qStr}</small>
+    </button>`;
+  }).join('');
+}
+
+function applyStage(idx, rebuildEnv = true) {
+  stageIndex = clamp(idx | 0, 0, STAGES.length - 1);
+  const st = curStage();
+  TIDE_DUR = st.dur;
+  waterY = st.waterMin;
+  U.uWaterY.value = waterY;
+  U.uWaveAmp.value = st.waveAmp;
+  U.uBiolum.value = st.biolum;
+  U.uSkyZen.value.setRGB(...st.skyZen);
+  U.uSkyMid.value.setRGB(...st.skyMid);
+  U.uSkyHor.value.setRGB(...st.skyHor);
+  U.uDeepCol.value.setRGB(...st.deepCol);
+  hemi.color.setHex(st.hemiSky);
+  hemi.groundColor.setHex(st.hemiGrd);
+  hemi.intensity = st.hemiInt;
+  sun.color.setRGB(...st.sunCol);
+  sun.intensity = st.sunInt;
+  const sunElev = st.sunElev[0], sunAz = st.sunAz[0];
+  sunDir.set(Math.cos(sunElev) * Math.cos(sunAz), Math.sin(sunElev), Math.cos(sunElev) * Math.sin(sunAz)).normalize();
+  scene.fog.color.setHex(st.fogHex);
+  scene.fog.density = st.fogDens;
+  skyMat.uniforms.uFog.value.copy(scene.fog.color);
+  renderer.setClearColor(st.fogHex, 1);
+
+  quota = {
+    lobster: Math.min(st.quota.lobster, dens.length || st.quota.lobster),
+    crab: Math.min(st.quota.crab, crabList.length || st.quota.crab),
+    fish: Math.min(st.quota.fish, fishDens.length || st.quota.fish),
+    eel: Math.min(st.quota.eel, eels.length || st.quota.eel),
+  };
+  $('hudStageName').textContent = `${st.code} · ${st.name}`;
+  $('locTitle').textContent = `${st.code} · ${st.name}`;
+  $('locSub').textContent = st.locSub;
+  const mm = String(Math.floor(TIDE_DUR / 60)).padStart(2, '0');
+  const ss = String(TIDE_DUR % 60).padStart(2, '0');
+  $('tideClock').textContent = `${mm}:${ss}`;
+  if (rebuildEnv && renderer) rebuildStageEnv();
+  if (dens.length) resetWorld();
+  else refreshBasket();
+  renderStageBar();
+}
 function renderDex() {
   const grid = $('dexGrid');
   let found = 0;
@@ -6667,7 +6969,10 @@ function finishIntro() {
   document.body.classList.remove('cinema');
   setTimeout(() => $('locCard').classList.remove('on'), 1200);
   $('hud').classList.add('on');
-  coach('open', '大退潮开始！按 Q 听潮寻迹，或先去西边湿礁寻找伸出岩缝的龙虾触须。');
+  const st = curStage();
+  coach('open-' + st.id, st.headlamp
+    ? `${st.code}「${st.name}」头灯已开启！西礁大龙虾极难征服（需连顶${st.lobsterHits}次），东侧海带沟盘踞着修长海鳗。`
+    : `${st.code}「${st.name}」开始！中滩掀石捉蟹，浅水夹缝寻鱼，东沟潜捉海鳗，西侧巨礁挑战大龙虾！`);
 }
 
 function endRound(reason) {
@@ -6678,10 +6983,12 @@ function endRound(reason) {
   $('locCard').classList.remove('on');
   try { document.exitPointerLock(); } catch (e) {}
 
+  const st = curStage();
   const met = quotaMet();
   const timeBonus = met ? Math.max(0, Math.floor(TIDE_DUR - playTime)) * 2 : 0;
-  const qBonus = met ? 350 : 0;
+  const qBonus = met ? (320 + st.id * 90) : 0;
   const total = score + timeBonus + qBonus;
+  saveStageBest(st.id, total, met);
   let best = 0;
   try {
     best = Number(localStorage.getItem('ganhai-best-v2') || 0);
@@ -6690,16 +6997,16 @@ function endRound(reason) {
   } catch (e) {}
 
   let rank = 'C', rankTitle = '初涉潮滩';
-  if (total >= 1350 && met) { rank = 'S+'; rankTitle = '南岸海王'; }
-  else if (total >= 1000 && met) { rank = 'S'; rankTitle = '熟稔老渔'; }
-  else if (total >= 650 || met) { rank = 'A'; rankTitle = '满篓能手'; }
+  if (total >= 1450 && met) { rank = 'S+'; rankTitle = '南岸海王'; }
+  else if (total >= 1050 && met) { rank = 'S'; rankTitle = '熟稔老渔'; }
+  else if (total >= 680 || met) { rank = 'A'; rankTitle = '满篓能手'; }
   else if (total >= 320) { rank = 'B'; rankTitle = '渐入佳境'; }
 
-  $('resultEyebrow').innerHTML = `<i></i>${reason === 'tide' ? '潮水漫回岩滩' : '回到北岸木船'}`;
-  $('resultTitle').textContent = met ? '满载而归' : (reason === 'tide' ? '大潮涌回' : '收篓上岸');
+  $('resultEyebrow').innerHTML = `<i></i>${st.code} · ${st.name} · ${reason === 'tide' ? '潮水漫回' : '回到木船'}`;
+  $('resultTitle').textContent = met ? (st.id === STAGES.length - 1 ? '四潮全克 · 满载而归' : '满载通关') : (reason === 'tide' ? '大潮涌回' : '收篓上岸');
   $('resultDeck').textContent = met
-    ? '岩缝龙虾、石下海蟹与深沟海鳗悉数入篓。晨光与海风都记下了这一潮的丰收。'
-    : '潮水不等人。下次善用 [Q] 听潮寻迹、[2] 蟹钳与 [3] 铁钩，必能满篓归航。';
+    ? `${st.code}「${st.name}」目标全部达成！西礁巨虾、中滩海蟹、石缝海鱼与东沟海鳗悉数入篓。`
+    : '潮水不等人。善用 [Q] 听潮寻迹辨别东西两侧生态区，捉龙虾务必换上 [3] 龙虾铁钩！';
   $('resultRank').textContent = rank;
   $('resultRankTitle').textContent = rankTitle;
   $('resultScore').textContent = String(total);
@@ -6708,8 +7015,12 @@ function endRound(reason) {
   $('resultList').innerHTML = catches.length
     ? catches.map((c) => `<li><span>${c.title}<br><small>${c.sub}</small></span><b>+${c.score}</b></li>`).join('')
     : '<li><span>此潮空手而归</span><b>0</b></li>';
-  $('resultBest').textContent = '最高赶海记录  ' + best;
+  $('resultBest').textContent = `本关最佳 ${stageBest[st.id]?.best || total} · 总记录 ${best}`;
   $('bestTitle').textContent = '最好的一潮  ' + best;
+  const hasNext = stageIndex < STAGES.length - 1;
+  $('btnNextStage').hidden = !(met && hasNext);
+  $('btnNextStage').textContent = hasNext ? `进入${STAGES[stageIndex + 1].code} · ${STAGES[stageIndex + 1].name}` : '';
+  renderStageBar();
   renderDex();
   showScreen('result');
   $('hud').classList.remove('on');
@@ -6762,7 +7073,7 @@ function resetWorld() {
     fd.fish.root.visible = true;
   }
   for (const e of eels) {
-    e.caught = false; e.phase = 'hide'; e.timer = 1.2; e.expose = 0; e.targetExpose = 0;
+    e.caught = false; e.phase = 'peek'; e.timer = 1.6 + Math.random(); e.expose = 0.72; e.targetExpose = 0.85;
     e.group.visible = true;
     if (e.critter.parent !== e.group) e.group.attach(e.critter);
     e.critter.position.set(0, 0, 0);
@@ -7545,8 +7856,21 @@ function bindInput() {
   $('btnPauseDex').addEventListener('click', () => { prevScreen = 'pause'; showScreen('dex'); });
   $('btnRestart').addEventListener('click', () => { audio.start(); resetWorld(); beginPlay(true); if (!touchMode) $('view').requestPointerLock?.(); });
   $('btnQuit').addEventListener('click', () => endRound('leave'));
+  $('btnNextStage').addEventListener('click', () => {
+    audio.start();
+    if (stageIndex < STAGES.length - 1) applyStage(stageIndex + 1, true);
+    beginPlay(false);
+    if (!touchMode) $('view').requestPointerLock?.();
+  });
   $('btnAgain').addEventListener('click', () => { audio.start(); resetWorld(); beginPlay(true); if (!touchMode) $('view').requestPointerLock?.(); });
   $('btnResultTitle').addEventListener('click', () => { resetWorld(); mode = 'title'; showScreen('title'); });
+  $('stageBar').addEventListener('click', (e) => {
+    const card = e.target.closest('button[data-stage]');
+    if (!card) return;
+    audio.start();
+    audio.toolClick(1);
+    applyStage(Number(card.dataset.stage), true);
+  });
 
   // Settings Handlers
   $('qualSeg').addEventListener('click', (e) => {
@@ -7608,16 +7932,7 @@ async function main() {
     renderer.shadowMap.needsUpdate = true;
 
     boot(26, '构建天空光与海岸环境反射');
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envScene = new THREE.Scene();
-    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(85, 20, 14), skyMat));
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({ color: 0x7a654f }));
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -1;
-    envScene.add(ground);
-    scene.environment = pmrem.fromScene(envScene, 0.035, 0.2, 90).texture;
-    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.92;
-    pmrem.dispose();
+    applyStage(0, true);
 
     boot(44, '雕琢玄武岩滩与潮水波浪');
     buildTerrain(terrainMat);
@@ -7625,17 +7940,11 @@ async function main() {
     initPost();
     resize();
 
-    boot(64, '放归龙虾、海蟹、海鳗与潮池奇珍');
+    boot(64, '分区放归西礁龙虾、中滩海蟹、石缝鱼与东沟海鳗');
     buildCreatures(rockMat);
     scatterProps(rockMat);
 
-    quota = {
-      lobster: Math.min(2, dens.length),
-      crab: Math.min(4, crabList.length),
-      fish: Math.min(2, fishDens.length),
-      eel: Math.min(1, eels.length),
-    };
-    refreshBasket();
+    applyStage(0, false);
     if (!dens.length || !rocks.length || !eels.length || !fishDens.length) throw new Error('未能生成完整的潮间带生态位');
 
     makePlayerRig();
@@ -7677,7 +7986,7 @@ async function main() {
     updateWorld(0.016);
     render(0.016);
     window.__tideBooted = true;
-    window.__ganhai = { heightAt, player, dens, rocks, fishDens, eels, treasures, boatGroup, selectTool, triggerSense, beginPlay, endRound, settings };
+    window.__ganhai = { heightAt, player, dens, rocks, fishDens, eels, treasures, boatGroup, STAGES, applyStage, selectTool, triggerSense, beginPlay, endRound, settings };
     requestAnimationFrame(() => $('boot').classList.add('done'));
     requestAnimationFrame(frame);
   } catch (err) {
