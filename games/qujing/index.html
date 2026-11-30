@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>曲径引珠 · 物理引导闯关游戏</title>
+  <style>
+    :root {
+      --bg-page: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-panel-soft: #263449;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%);
+      color: var(--text-main);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      min-height: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text-main);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(51, 65, 85, 0.85);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 12px;
+      align-items: start;
+      flex: 1;
+    }
+
+    /* Canvas Stage Card */
+    .stage-card {
+      background: #162033;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Mission Banner inside stage */
+    .mission-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .mission-route {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .color-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      box-shadow: 0 0 8px currentColor;
+      flex-shrink: 0;
+    }
+
+    .mission-arrow {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .mission-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 760 / 820;
+      max-height: 76vh;
+      margin: 0 auto;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #faf6ef;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.15);
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    #gameCanvas.eraser-cursor {
+      cursor: pointer;
+    }
+
+    #gameCanvas.locked-cursor {
+      cursor: not-allowed;
+    }
+
+    /* Overlay Toast inside Canvas */
+    .canvas-toast {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 16px;
+      padding: 18px 22px;
+      width: min(90%, 340px);
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 10;
+    }
+
+    .canvas-toast.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .toast-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .toast-stars {
+      font-size: 24px;
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+      color: #fbbf24;
+    }
+
+    .toast-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .toast-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Right Control Panel */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-card {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Ink Meter */
+    .ink-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .ink-value {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .ink-total {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .ink-bar-track {
+      width: 100%;
+      height: 11px;
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .ink-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #38bdf8, #6366f1);
+      border-radius: 999px;
+      transition: width 0.08s linear, background 0.2s ease;
+    }
+
+    .ink-bar-fill.low {
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+    }
+
+    .ink-bar-fill.empty {
+      background: #ef4444;
+    }
+
+    .ink-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Primary Launch Button */
+    .btn-primary {
+      appearance: none;
+      border: none;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.35);
+      transition: transform 0.12s ease, filter 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary.running {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(51, 65, 85, 0.85);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .stat-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-num {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .rules-list li {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .rules-list li span.bullet {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 16px;
+      width: min(100%, 480px);
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .tab-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .level-cell {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 10px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .level-cell:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .level-cell.current {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .level-cell.cleared {
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
+    .level-num {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .level-stars {
+      font-size: 10px;
+      color: #fbbf24;
+      min-height: 12px;
+    }
+
+    .custom-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-wrap {
+        max-height: 64vh;
+      }
+
+      .side-panel {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .rules-card {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-shell {
+        padding: 8px 8px 14px;
+      }
+
+      .side-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .level-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .brand-text p {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body><style>
+a.catalog-back{position:fixed;top:12px;left:12px;z-index:9999;display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:#9d2c1a;color:#fffaf3;border:1px solid #9d2c1a;text-decoration:none;font:14px/1.4 "PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;box-shadow:0 8px 20px rgba(80,30,16,.18)}
+a.catalog-back:hover{filter:brightness(1.05)}
+@media (max-width:1360px){.app-shell{padding-top:56px}}
+</style>
+<a class="catalog-back" href="../../index.html">返回主界面</a>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎯</div>
+        <div class="brand-text">
+          <h1>曲径引珠</h1>
+          <p>限定曲线长度 · 避障导流物理闯关</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="badge-pill" id="levelBadge">第 1 / 10 关</div>
+        <div class="badge-pill" id="starTotalBadge">⭐ 0</div>
+        <button class="icon-btn" id="btnOpenLevels" type="button">📋 选关 / 自定义</button>
+        <button class="icon-btn" id="btnMute" type="button" aria-label="声音开关">🔊 音效</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left: Game Canvas -->
+      <section class="stage-card">
+        <div class="mission-strip">
+          <div class="mission-route">
+            <span>本关目标：</span>
+            <span class="color-chip" id="sourceChip">
+              <span class="color-dot" id="sourceDot"></span>
+              <span id="sourceLabel">1号出口</span>
+            </span>
+            <span class="mission-arrow">➔</span>
+            <span class="color-chip" id="targetChip">
+              <span class="color-dot" id="targetDot"></span>
+              <span id="targetLabel">2号杯子</span>
+            </span>
+          </div>
+          <div class="mission-meta" id="missionParams">
+            <span>出口 N=3</span>
+            <span>杯子 M=3</span>
+            <span>木桩 6</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="gameCanvas"></canvas>
+
+          <div class="canvas-toast" id="resultToast" role="dialog" aria-live="polite">
+            <div class="toast-title" id="toastTitle">闯关成功！</div>
+            <div class="toast-stars" id="toastStars">★★★</div>
+            <div class="toast-desc" id="toastDesc">小球顺利落入指定杯子。</div>
+            <div class="toast-actions" id="toastActions"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Controls & Info -->
+      <aside class="side-panel">
+        <div class="panel-card">
+          <div class="panel-title">
+            <span>引导曲线余量 (s)</span>
+            <span id="strokeCountLabel">0 段曲线</span>
+          </div>
+          <div class="ink-header">
+            <span class="ink-value" id="inkRemaining">340</span>
+            <span class="ink-total" id="inkTotal">/ 340 px</span>
+          </div>
+          <div class="ink-bar-track">
+            <div class="ink-bar-fill" id="inkBarFill"></div>
+          </div>
+          <p class="ink-hint" id="inkHint">在虚线区域内按住拖动绘制引导曲线，曲线总长度不能超过上限 s。</p>
+
+          <button class="btn-primary" id="btnLaunch" type="button">
+            ▶ 释放小球 (空格)
+          </button>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">
+            <span>绘制与关卡工具</span>
+            <span id="statusLabel">准备绘制</span>
+          </div>
+          <div class="tool-grid">
+            <button class="btn-secondary active" id="btnToolDraw" type="button">✏️ 画笔</button>
+            <button class="btn-secondary" id="btnToolErase" type="button">🧹 橡皮擦</button>
+            <button class="btn-secondary" id="btnUndo" type="button">↩️ 撤销一段</button>
+            <button class="btn-secondary" id="btnClear" type="button">🗑️ 清空曲线</button>
+          </div>
+          <button class="btn-secondary" id="btnReroll" type="button" style="width:100%;">
+            🎲 重新随机木桩与出题
+          </button>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">出口数 N</div>
+              <div class="stat-num" id="statN">3</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">杯子数 M</div>
+              <div class="stat-num" id="statM">3</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">尝试次数</div>
+              <div class="stat-num" id="statAttempts">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card rules-card">
+          <div class="panel-title"><span>玩法说明</span></div>
+          <ul class="rules-list">
+            <li><span class="bullet">1.</span><span>观察顶端高亮的第 <strong>n</strong> 个彩色出口与底部目标第 <strong>m</strong> 个彩色杯子。</span></li>
+            <li><span class="bullet">2.</span><span>中间随机散落三角形与正方形木桩，小球撞击后会按物理规律反弹。</span></li>
+            <li><span class="bullet">3.</span><span>在限定长度 <strong>s</strong> 内绘制一条或多条曲线轨道，点击<strong>释放小球</strong>测试。</span></li>
+            <li><span class="bullet">4.</span><span>若未成功，点击<strong>收回重调</strong>可保留当前曲线继续微调；剩余长度越多星级越高。</span></li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Level Select & Custom Modal -->
+  <div class="modal-backdrop" id="levelModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>关卡选择与自定义</h2>
+        <button class="icon-btn" id="btnCloseModal" type="button">✕ 关闭</button>
+      </div>
+
+      <div class="tab-row">
+        <button class="tab-btn active" id="tabCampaign" type="button">闯关模式 (10关)</button>
+        <button class="tab-btn" id="tabCustom" type="button">自定义参数</button>
+      </div>
+
+      <div id="paneCampaign">
+        <div class="level-grid" id="levelGrid"></div>
+      </div>
+
+      <div id="paneCustom" style="display:none;">
+        <div class="custom-form">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>顶端出口数量 (N)</span>
+              <span id="valCustomN">4</span>
+            </div>
+            <input type="range" id="rangeCustomN" min="2" max="7" value="4" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>底部杯子数量 (M)</span>
+              <span id="valCustomM">4</span>
+            </div>
+            <input type="range" id="rangeCustomM" min="2" max="7" value="4" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>随机木桩数量</span>
+              <span id="valCustomPegs">12</span>
+            </div>
+            <input type="range" id="rangeCustomPegs" min="4" max="24" value="12" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>允许绘制曲线长度 (s)</span>
+              <span id="valCustomS">280 px</span>
+            </div>
+            <input type="range" id="rangeCustomS" min="120" max="500" step="10" value="280" />
+          </div>
+          <button class="btn-primary" id="btnStartCustom" type="button">🚀 生成自定义关卡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. Constants, Color Palette & Level Definitions
+      // ============================================================
+      const LOGICAL_W = 760;
+      const LOGICAL_H = 820;
+      const WALL_MARGIN = 18;
+      const SPOUT_TOP_Y = 14;
+      const SPOUT_BOTTOM_Y = 74;
+      const DRAW_MIN_Y = 92;
+      const DRAW_MAX_Y = 696;
+      const CUP_TOP_Y = 712;
+      const CUP_BOTTOM_Y = 804;
+
+      const BALL_RADIUS = 13;
+      const CURVE_HALF_W = 4.5;
+      const GRAVITY = 960;
+      const MAX_SPEED = 1120;
+      const SUBSTEPS = 10;
+      const MIN_POINT_DIST = 6;
+
+      const PALETTE = [
+        { name: '珊瑚红', hex: '#ef4444', light: '#fca5a5', dark: '#b91c1c' },
+        { name: '琥珀橙', hex: '#f97316', light: '#fdba74', dark: '#c2410c' },
+        { name: '翡翠绿', hex: '#10b981', light: '#6ee7b7', dark: '#047857' },
+        { name: '晴空蓝', hex: '#3b82f6', light: '#93c5fd', dark: '#1d4ed8' },
+        { name: '紫罗兰', hex: '#8b5cf6', light: '#c4b5fd', dark: '#6d28d9' },
+        { name: '洋红粉', hex: '#ec4899', light: '#f9a8d4', dark: '#be185d' },
+        { name: '松石青', hex: '#06b6d4', light: '#67e8f9', dark: '#0e7490' }
+      ];
+
+      const LEVELS = [
+        { id: 1,  N: 3, M: 3, pegs: 6,  s: 360, title: '初试锋芒' },
+        { id: 2,  N: 3, M: 4, pegs: 8,  s: 330, title: '分流小径' },
+        { id: 3,  N: 4, M: 4, pegs: 10, s: 310, title: '木桩迷阵' },
+        { id: 4,  N: 4, M: 4, pegs: 12, s: 280, title: '惜墨如金' },
+        { id: 5,  N: 4, M: 5, pegs: 13, s: 270, title: '五杯寻踪' },
+        { id: 6,  N: 5, M: 5, pegs: 15, s: 255, title: '斜角借力' },
+        { id: 7,  N: 5, M: 5, pegs: 17, s: 240, title: '密林穿行' },
+        { id: 8,  N: 5, M: 6, pegs: 18, s: 230, title: '精准入杯' },
+        { id: 9,  N: 6, M: 6, pegs: 20, s: 215, title: '巧手筑桥' },
+        { id: 10, N: 6, M: 6, pegs: 23, s: 200, title: '大师终局' }
+      ];
+
+      // ============================================================
+      // 2. Web Audio Synthesizer (Zero External Files)
+      // ============================================================
+      const AudioFX = {
+        ctx: null,
+        muted: false,
+        lastBounceTime: 0,
+
+        unlock() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+
+        playTone(freq, duration, type, volume, endFreq) {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+          }
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        },
+
+        woodHit(speed) {
+          const now = performance.now();
+          if (now - this.lastBounceTime < 35) return;
+          this.lastBounceTime = now;
+          const intensity = Math.min(1, Math.max(0.15, speed / 650));
+          const pitch = 210 + intensity * 160 + (Math.random() * 30 - 15);
+          this.playTone(pitch, 0.065, 'triangle', 0.16 * intensity, pitch * 0.55);
+        },
+
+        railHit(speed) {
+          const now = performance.now();
+          if (now - this.lastBounceTime < 35) return;
+          this.lastBounceTime = now;
+          const intensity = Math.min(1, Math.max(0.12, speed / 700));
+          const pitch = 520 + intensity * 240;
+          this.playTone(pitch, 0.055, 'sine', 0.11 * intensity, pitch * 1.08);
+        },
+
+        drop() {
+          this.playTone(360, 0.12, 'sine', 0.15, 220);
+        },
+
+        inkEmpty() {
+          this.playTone(170, 0.08, 'sawtooth', 0.07, 130);
+        },
+
+        win() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, idx) => {
+            setTimeout(() => this.playTone(n, 0.24, 'triangle', 0.16), idx * 85);
+          });
+        },
+
+        fail() {
+          this.playTone(280, 0.18, 'sawtooth', 0.1, 180);
+          setTimeout(() => this.playTone(185, 0.26, 'sawtooth', 0.1, 120), 140);
+        }
+      };
+
+      // ============================================================
+      // 3. Game State
+      // ============================================================
+      const state = {
+        mode: 'campaign', // 'campaign' | 'custom'
+        levelIndex: 0,
+        customConfig: { N: 4, M: 4, pegs: 12, s: 280 },
+        starsByLevel: {},
+
+        // Active level parameters
+        N: 3,
+        M: 3,
+        n: 0, // 0-indexed active spout
+        m: 1, // 0-indexed target cup
+        maxInk: 360,
+        pegCount: 6,
+
+        // Geometry
+        spouts: [],
+        cups: [],
+        pegs: [],
+        strokes: [], // Array of { points: [{x,y}], length: number }
+        activeStroke: null,
+
+        // Interaction
+        tool: 'draw', // 'draw' | 'erase'
+        isPointerDown: false,
+        pointerPos: null,
+        inkWarnFlash: 0,
+
+        // Physics & Lifecycle
+        phase: 'editing', // 'editing' | 'running' | 'won' | 'lost'
+        attempts: 0,
+        ball: null,
+        ballTrail: [],
+        stuckTimer: 0,
+        settleTimer: 0,
+        inCupIndex: -1,
+        particles: [],
+        animTime: 0,
+        rafId: null,
+        lastFrameTs: 0
+      };
+
+      // Load saved stars safely
+      try {
+        const saved = localStorage.getItem('curve_ball_stars_v1');
+        if (saved) state.starsByLevel = JSON.parse(saved) || {};
+      } catch (e) {}
+
+      function saveProgress() {
+        try {
+          localStorage.setItem('curve_ball_stars_v1', JSON.stringify(state.starsByLevel));
+        } catch (e) {}
+      }
+
+      // ============================================================
+      // 4. DOM Elements
+      // ============================================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+
+      const elLevelBadge = document.getElementById('levelBadge');
+      const elStarTotalBadge = document.getElementById('starTotalBadge');
+      const elSourceDot = document.getElementById('sourceDot');
+      const elSourceLabel = document.getElementById('sourceLabel');
+      const elTargetDot = document.getElementById('targetDot');
+      const elTargetLabel = document.getElementById('targetLabel');
+      const elMissionParams = document.getElementById('missionParams');
+
+      const elInkRemaining = document.getElementById('inkRemaining');
+      const elInkTotal = document.getElementById('inkTotal');
+      const elInkBarFill = document.getElementById('inkBarFill');
+      const elInkHint = document.getElementById('inkHint');
+      const elStrokeCountLabel = document.getElementById('strokeCountLabel');
+      const elStatusLabel = document.getElementById('statusLabel');
+
+      const elStatN = document.getElementById('statN');
+      const elStatM = document.getElementById('statM');
+      const elStatAttempts = document.getElementById('statAttempts');
+
+      const btnLaunch = document.getElementById('btnLaunch');
+      const btnToolDraw = document.getElementById('btnToolDraw');
+      const btnToolErase = document.getElementById('btnToolErase');
+      const btnUndo = document.getElementById('btnUndo');
+      const btnClear = document.getElementById('btnClear');
+      const btnReroll = document.getElementById('btnReroll');
+      const btnMute = document.getElementById('btnMute');
+
+      const elResultToast = document.getElementById('resultToast');
+      const elToastTitle = document.getElementById('toastTitle');
+      const elToastStars = document.getElementById('toastStars');
+      const elToastDesc = document.getElementById('toastDesc');
+      const elToastActions = document.getElementById('toastActions');
+
+      const elLevelModal = document.getElementById('levelModal');
+      const btnOpenLevels = document.getElementById('btnOpenLevels');
+      const btnCloseModal = document.getElementById('btnCloseModal');
+      const tabCampaign = document.getElementById('tabCampaign');
+      const tabCustom = document.getElementById('tabCustom');
+      const paneCampaign = document.getElementById('paneCampaign');
+      const paneCustom = document.getElementById('paneCustom');
+      const elLevelGrid = document.getElementById('levelGrid');
+
+      const rangeCustomN = document.getElementById('rangeCustomN');
+      const rangeCustomM = document.getElementById('rangeCustomM');
+      const rangeCustomPegs = document.getElementById('rangeCustomPegs');
+      const rangeCustomS = document.getElementById('rangeCustomS');
+      const valCustomN = document.getElementById('valCustomN');
+      const valCustomM = document.getElementById('valCustomM');
+      const valCustomPegs = document.getElementById('valCustomPegs');
+      const valCustomS = document.getElementById('valCustomS');
+      const btnStartCustom = document.getElementById('btnStartCustom');
+
+      // ============================================================
+      // 5. Geometry Helpers
+      // ============================================================
+      function dist(a, b) {
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      }
+
+      function closestPointOnSegment(px, py, ax, ay, bx, by) {
+        const abx = bx - ax;
+        const aby = by - ay;
+        const lenSq = abx * abx + aby * aby;
+        if (lenSq < 1e-8) return { x: ax, y: ay, t: 0 };
+        let t = ((px - ax) * abx + (py - ay) * aby) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        return { x: ax + abx * t, y: ay + aby * t, t };
+      }
+
+      function getUsedInk() {
+        let total = 0;
+        for (const s of state.strokes) total += s.length;
+        if (state.activeStroke) total += state.activeStroke.length;
+        return total;
+      }
+
+      function getRemainingInk() {
+        return Math.max(0, state.maxInk - getUsedInk());
+      }
+
+      function createPolygonVertices(type, cx, cy, size, angle) {
+        const verts = [];
+        if (type === 'triangle') {
+          // Equilateral triangle centered at (cx, cy)
+          const r = size;
+          for (let i = 0; i < 3; i++) {
+            const a = angle + (i * Math.PI * 2) / 3;
+            verts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+          }
+        } else {
+          // Square centered at (cx, cy)
+          const r = size * 0.92;
+          for (let i = 0; i < 4; i++) {
+            const a = angle + Math.PI / 4 + (i * Math.PI) / 2;
+            verts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+          }
+        }
+        return verts;
+      }
+
+      function pointInPolygon(px, py, verts) {
+        let inside = false;
+        for (let i = 0, j = verts.length - 1; i < verts.length; j = i++) {
+          const xi = verts[i].x, yi = verts[i].y;
+          const xj = verts[j].x, yj = verts[j].y;
+          const intersect = ((yi > py) !== (yj > py)) &&
+            (px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-9) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      // ============================================================
+      // 6. Level Generation
+      // ============================================================
+      function buildSpoutsAndCups() {
+        const innerW = LOGICAL_W - WALL_MARGIN * 2;
+
+        // Top N Spouts
+        state.spouts = [];
+        const spoutSpacing = innerW / state.N;
+        for (let i = 0; i < state.N; i++) {
+          const x = WALL_MARGIN + spoutSpacing * (i + 0.5);
+          state.spouts.push({
+            index: i,
+            x,
+            y: SPOUT_BOTTOM_Y,
+            width: Math.min(64, spoutSpacing * 0.58),
+            color: PALETTE[i % PALETTE.length]
+          });
+        }
+
+        // Bottom M Cups
+        state.cups = [];
+        const cupSpacing = innerW / state.M;
+        const cupGap = Math.max(8, Math.min(18, cupSpacing * 0.14));
+        for (let i = 0; i < state.M; i++) {
+          const left = WALL_MARGIN + i * cupSpacing + cupGap * 0.5;
+          const right = WALL_MARGIN + (i + 1) * cupSpacing - cupGap * 0.5;
+          state.cups.push({
+            index: i,
+            left,
+            right,
+            cx: (left + right) * 0.5,
+            top: CUP_TOP_Y,
+            bottom: CUP_BOTTOM_Y,
+            color: PALETTE[i % PALETTE.length]
+          });
+        }
+      }
+
+      function generateRandomPegs() {
+        state.pegs = [];
+        const count = state.pegCount;
+        const minX = WALL_MARGIN + 52;
+        const maxX = LOGICAL_W - WALL_MARGIN - 52;
+        const minY = DRAW_MIN_Y + 62;
+        const maxY = DRAW_MAX_Y - 62;
+
+        const sourceX = state.spouts[state.n].x;
+        let attempts = 0;
+
+        while (state.pegs.length < count && attempts < 1400) {
+          attempts++;
+          const type = Math.random() < 0.52 ? 'triangle' : 'square';
+          const size = type === 'triangle'
+            ? 24 + Math.random() * 14
+            : 21 + Math.random() * 12;
+          const cx = minX + Math.random() * (maxX - minX);
+          const cy = minY + Math.random() * (maxY - minY);
+
+          // Avoid blocking directly under active spout's very top drop zone
+          if (cy < minY + 46 && Math.abs(cx - sourceX) < size + 28) {
+            continue;
+          }
+
+          // Check non-overlapping clearance with existing pegs (leave enough room for ball)
+          let overlaps = false;
+          for (const p of state.pegs) {
+            const minGap = size + p.size + BALL_RADIUS * 2.55;
+            if (Math.hypot(cx - p.cx, cy - p.cy) < minGap) {
+              overlaps = true;
+              break;
+            }
+          }
+          if (overlaps) continue;
+
+          // Avoid dead-flat horizontal top edges on squares by tilting slightly
+          let angle = Math.random() * Math.PI * 2;
+          if (type === 'square') {
+            const mod = ((angle % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2);
+            if (Math.abs(mod - Math.PI / 4) < 0.14) {
+              angle += 0.28;
+            }
+          }
+
+          const verts = createPolygonVertices(type, cx, cy, size, angle);
+          const woodTone = Math.floor(Math.random() * 3);
+          state.pegs.push({ type, cx, cy, size, angle, verts, woodTone, hitFlash: 0 });
+        }
+      }
+
+      function pickChallengePair() {
+        // Choose random n in [0..N-1] and m in [0..M-1]
+        // Prefer non-trivial horizontal offset so the player has to guide the ball!
+        const n = Math.floor(Math.random() * state.N);
+        const candidates = [];
+        for (let j = 0; j < state.M; j++) {
+          const sx = state.spouts[n].x;
+          const cx = state.cups[j].cx;
+          if (Math.abs(sx - cx) > 70) {
+            candidates.push(j);
+          }
+        }
+        const m = candidates.length > 0
+          ? candidates[Math.floor(Math.random() * candidates.length)]
+          : Math.floor(Math.random() * state.M);
+        state.n = n;
+        state.m = m;
+      }
+
+      function loadLevel(index, keepMode) {
+        if (!keepMode) state.mode = 'campaign';
+        if (state.mode === 'campaign') {
+          state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
+          const cfg = LEVELS[state.levelIndex];
+          state.N = cfg.N;
+          state.M = cfg.M;
+          state.pegCount = cfg.pegs;
+          state.maxInk = cfg.s;
+        } else {
+          state.N = state.customConfig.N;
+          state.M = state.customConfig.M;
+          state.pegCount = state.customConfig.pegs;
+          state.maxInk = state.customConfig.s;
+        }
+
+        state.strokes = [];
+        state.activeStroke = null;
+        state.attempts = 0;
+        state.particles = [];
+        state.phase = 'editing';
+        state.ball = null;
+        state.ballTrail = [];
+
+        buildSpoutsAndCups();
+        pickChallengePair();
+        generateRandomPegs();
+        hideToast();
+        setTool('draw');
+        syncUI();
+      }
+
+      function resetBallToEditing() {
+        state.phase = 'editing';
+        state.ball = null;
+        state.ballTrail = [];
+        state.stuckTimer = 0;
+        state.settleTimer = 0;
+        state.inCupIndex = -1;
+        hideToast();
+        syncUI();
+      }
+
+      function launchBall() {
+        AudioFX.unlock();
+        if (state.phase === 'running') {
+          resetBallToEditing();
+          return;
+        }
+        if (state.phase === 'won' || state.phase === 'lost') {
+          resetBallToEditing();
+          return;
+        }
+
+        const spout = state.spouts[state.n];
+        state.phase = 'running';
+        state.attempts += 1;
+        state.stuckTimer = 0;
+        state.settleTimer = 0;
+        state.inCupIndex = -1;
+        state.ballTrail = [];
+        state.activeStroke = null;
+        state.isPointerDown = false;
+        state.ball = {
+          x: spout.x,
+          y: spout.y + BALL_RADIUS + 2,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 35,
+          radius: BALL_RADIUS,
+          color: spout.color
+        };
+        AudioFX.drop();
+        hideToast();
+        syncUI();
+      }
+
+      // ============================================================
+      // 7. Physics Simulation
+      // ============================================================
+      function collideCircleSegment(ball, ax, ay, bx, by, extraRadius, restitution, friction, soundType) {
+        const cp = closestPointOnSegment(ball.x, ball.y, ax, ay, bx, by);
+        const dx = ball.x - cp.x;
+        const dy = ball.y - cp.y;
+        const dSq = dx * dx + dy * dy;
+        const minDist = ball.radius + extraRadius;
+
+        if (dSq < minDist * minDist) {
+          const d = Math.sqrt(dSq);
+          let nx, ny;
+          if (d > 1e-5) {
+            nx = dx / d;
+            ny = dy / d;
+          } else {
+            // Fallback normal perpendicular to segment
+            const sx = bx - ax;
+            const sy = by - ay;
+            const slen = Math.hypot(sx, sy) || 1;
+            nx = -sy / slen;
+            ny = sx / slen;
+          }
+
+          // Separate ball
+          const overlap = minDist - d;
+          ball.x += nx * overlap;
+          ball.y += ny * overlap;
+
+          // Relative velocity along normal
+          const vn = ball.vx * nx + ball.vy * ny;
+          if (vn < 0) {
+            const impactSpeed = -vn;
+            // Tangential component
+            const tx = -ny;
+            const ty = nx;
+            const vt = ball.vx * tx + ball.vy * ty;
+
+            const newVn = -vn * restitution;
+            const newVt = vt * (1 - friction);
+
+            ball.vx = nx * newVn + tx * newVt;
+            ball.vy = ny * newVn + ty * newVt;
+
+            if (impactSpeed > 65) {
+              if (soundType === 'wood') AudioFX.woodHit(impactSpeed);
+              else if (soundType === 'rail') AudioFX.railHit(impactSpeed);
+            }
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function stepPhysics(dt) {
+        const ball = state.ball;
+        if (!ball || state.phase !== 'running') return;
+
+        const subDt = dt / SUBSTEPS;
+
+        for (let step = 0; step < SUBSTEPS; step++) {
+          ball.vy += GRAVITY * subDt;
+          // Gentle air drag
+          ball.vx *= 0.9997;
+          ball.vy *= 0.9997;
+
+          // Clamp speed
+          const spd = Math.hypot(ball.vx, ball.vy);
+          if (spd > MAX_SPEED) {
+            const scale = MAX_SPEED / spd;
+            ball.vx *= scale;
+            ball.vy *= scale;
+          }
+
+          ball.x += ball.vx * subDt;
+          ball.y += ball.vy * subDt;
+
+          // Arena outer walls
+          if (ball.x - ball.radius < WALL_MARGIN) {
+            ball.x = WALL_MARGIN + ball.radius;
+            if (ball.vx < 0) {
+              ball.vx = -ball.vx * 0.58;
+              if (Math.abs(ball.vx) > 60) AudioFX.woodHit(Math.abs(ball.vx));
+            }
+          } else if (ball.x + ball.radius > LOGICAL_W - WALL_MARGIN) {
+            ball.x = LOGICAL_W - WALL_MARGIN - ball.radius;
+            if (ball.vx > 0) {
+              ball.vx = -ball.vx * 0.58;
+              if (Math.abs(ball.vx) > 60) AudioFX.woodHit(Math.abs(ball.vx));
+            }
+          }
+
+          if (ball.y - ball.radius < SPOUT_BOTTOM_Y - 12) {
+            ball.y = SPOUT_BOTTOM_Y - 12 + ball.radius;
+            if (ball.vy < 0) ball.vy = -ball.vy * 0.4;
+          }
+
+          // Collide with wooden pegs (triangles & squares)
+          for (const peg of state.pegs) {
+            // Broadphase bounding circle check
+            const maxR = peg.size + ball.radius + 4;
+            const pdx = ball.x - peg.cx;
+            const pdy = ball.y - peg.cy;
+            if (pdx * pdx + pdy * pdy > maxR * maxR) continue;
+
+            const verts = peg.verts;
+            let hitPeg = false;
+            for (let i = 0; i < verts.length; i++) {
+              const a = verts[i];
+              const b = verts[(i + 1) % verts.length];
+              if (collideCircleSegment(ball, a.x, a.y, b.x, b.y, 0, 0.62, 0.04, 'wood')) {
+                hitPeg = true;
+              }
+            }
+            if (hitPeg) {
+              peg.hitFlash = 1;
+            }
+          }
+
+          // Collide with user-drawn curves
+          for (const stroke of state.strokes) {
+            const pts = stroke.points;
+            for (let i = 0; i < pts.length - 1; i++) {
+              collideCircleSegment(
+                ball,
+                pts[i].x, pts[i].y,
+                pts[i + 1].x, pts[i + 1].y,
+                CURVE_HALF_W,
+                0.36,
+                0.015,
+                'rail'
+              );
+            }
+          }
+
+          // Collide with bottom cup walls & floors
+          for (const cup of state.cups) {
+            // Left wall
+            collideCircleSegment(ball, cup.left, cup.top, cup.left, cup.bottom, 3, 0.35, 0.08, 'wood');
+            // Right wall
+            collideCircleSegment(ball, cup.right, cup.top, cup.right, cup.bottom, 3, 0.35, 0.08, 'wood');
+            // Bottom floor (high damping so ball settles)
+            collideCircleSegment(ball, cup.left, cup.bottom, cup.right, cup.bottom, 3, 0.2, 0.25, 'wood');
+          }
+
+          // Bottom safety floor (between cups)
+          if (ball.y + ball.radius > LOGICAL_H - 10) {
+            ball.y = LOGICAL_H - 10 - ball.radius;
+            ball.vy = -ball.vy * 0.25;
+            ball.vx *= 0.78;
+          }
+        }
+
+        // Trail recording
+        state.ballTrail.push({ x: ball.x, y: ball.y });
+        if (state.ballTrail.length > 26) state.ballTrail.shift();
+
+        // Check cup entry
+        let foundCup = -1;
+        for (const cup of state.cups) {
+          if (
+            ball.x > cup.left + 4 &&
+            ball.x < cup.right - 4 &&
+            ball.y > cup.top + ball.radius * 0.8 &&
+            ball.y <= cup.bottom
+          ) {
+            foundCup = cup.index;
+            break;
+          }
+        }
+
+        if (foundCup !== -1) {
+          if (state.inCupIndex === foundCup) {
+            state.settleTimer += dt;
+          } else {
+            state.inCupIndex = foundCup;
+            state.settleTimer = 0;
+          }
+          // Trigger result once ball is clearly inside cup for 0.32s or near bottom
+          if (state.settleTimer > 0.32 || ball.y > CUP_BOTTOM_Y - ball.radius - 10) {
+            finishRun(foundCup === state.m, foundCup);
+            return;
+          }
+        } else {
+          state.inCupIndex = -1;
+          state.settleTimer = 0;
+        }
+
+        // Check if ball is stuck outside cups or fell between cups
+        const speed = Math.hypot(ball.vx, ball.vy);
+        if (speed < 18) {
+          state.stuckTimer += dt;
+          if (state.stuckTimer > 1.35) {
+            finishRun(false, -1);
+          }
+        } else {
+          state.stuckTimer = 0;
+        }
+      }
+
+      function spawnConfetti(x, y) {
+        const colors = PALETTE.map(p => p.hex).concat(['#fde047', '#ffffff']);
+        for (let i = 0; i < 60; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.1;
+          const spd = 180 + Math.random() * 340;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            size: 4 + Math.random() * 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1.0,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 10
+          });
+        }
+      }
+
+      function finishRun(success, cupIdx) {
+        if (success) {
+          state.phase = 'won';
+          AudioFX.win();
+          const cup = state.cups[state.m];
+          spawnConfetti(cup.cx, cup.top);
+
+          const remRatio = getRemainingInk() / state.maxInk;
+          const stars = remRatio >= 0.35 ? 3 : remRatio >= 0.14 ? 2 : 1;
+
+          if (state.mode === 'campaign') {
+            const lvlId = LEVELS[state.levelIndex].id;
+            const prev = state.starsByLevel[lvlId] || 0;
+            if (stars > prev) {
+              state.starsByLevel[lvlId] = stars;
+              saveProgress();
+            }
+          }
+
+          const usedPx = Math.round(getUsedInk());
+          showToast({
+            title: '🎉 闯关成功！',
+            stars,
+            desc: `小球精准落入 ${state.m + 1} 号${state.cups[state.m].color.name}杯！消耗曲线 ${usedPx} / ${state.maxInk} px。`,
+            buttons: [
+              ...(state.mode === 'campaign' && state.levelIndex < LEVELS.length - 1
+                ? [{ label: '下一关 ➔', primary: true, onClick: () => loadLevel(state.levelIndex + 1, true) }]
+                : [{ label: '再来一局 🎲', primary: true, onClick: () => loadLevel(state.levelIndex, true) }]),
+              { label: '重玩本关', primary: false, onClick: () => resetBallToEditing() }
+            ]
+          });
+        } else {
+          state.phase = 'lost';
+          AudioFX.fail();
+          const reason = cupIdx >= 0
+            ? `小球落入了 ${cupIdx + 1} 号${state.cups[cupIdx].color.name}杯，目标是 ${state.m + 1} 号${state.cups[state.m].color.name}杯。`
+            : '小球卡在障碍物上或滑落到杯子间隙中了。';
+
+          showToast({
+            title: '😅 差一点点',
+            stars: 0,
+            desc: reason + ' 你可以保留当前曲线继续微调！',
+            buttons: [
+              { label: '保留曲线微调', primary: true, onClick: () => resetBallToEditing() },
+              {
+                label: '清空重画',
+                primary: false,
+                onClick: () => {
+                  state.strokes = [];
+                  resetBallToEditing();
+                }
+              }
+            ]
+          });
+        }
+        syncUI();
+      }
+
+      // ============================================================
+      // 8. Drawing & Erasing Interaction
+      // ============================================================
+      function getCanvasLogicalPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const x = ((evt.clientX - rect.left) / rect.width) * LOGICAL_W;
+        const y = ((evt.clientY - rect.top) / rect.height) * LOGICAL_H;
+        return {
+          x: Math.max(WALL_MARGIN + 6, Math.min(LOGICAL_W - WALL_MARGIN - 6, x)),
+          y: Math.max(DRAW_MIN_Y, Math.min(DRAW_MAX_Y, y)),
+          rawY: y
+        };
+      }
+
+      function eraseStrokeAt(pos) {
+        const threshold = 16;
+        let removed = false;
+        for (let i = state.strokes.length - 1; i >= 0; i--) {
+          const pts = state.strokes[i].points;
+          let hit = false;
+          for (let j = 0; j < pts.length - 1; j++) {
+            const cp = closestPointOnSegment(pos.x, pos.y, pts[j].x, pts[j].y, pts[j + 1].x, pts[j + 1].y);
+            if (Math.hypot(pos.x - cp.x, pos.y - cp.y) <= threshold) {
+              hit = true;
+              break;
+            }
+          }
+          if (hit) {
+            state.strokes.splice(i, 1);
+            removed = true;
+            break;
+          }
+        }
+        if (removed) {
+          AudioFX.playTone(300, 0.05, 'sine', 0.08, 200);
+          syncUI();
+        }
+      }
+
+      function handlePointerDown(evt) {
+        AudioFX.unlock();
+        if (state.phase !== 'editing') return;
+        evt.preventDefault();
+        canvas.setPointerCapture(evt.pointerId);
+
+        const pos = getCanvasLogicalPos(evt);
+        state.pointerPos = pos;
+        state.isPointerDown = true;
+
+        if (state.tool === 'erase') {
+          eraseStrokeAt(pos);
+          return;
+        }
+
+        // Draw tool: ignore clicks far outside drawable zone
+        if (pos.rawY < DRAW_MIN_Y - 12 || pos.rawY > DRAW_MAX_Y + 12) {
+          state.isPointerDown = false;
+          return;
+        }
+
+        if (getRemainingInk() <= 0.5) {
+          state.inkWarnFlash = 1;
+          AudioFX.inkEmpty();
+          state.isPointerDown = false;
+          return;
+        }
+
+        state.activeStroke = {
+          points: [{ x: pos.x, y: pos.y }],
+          length: 0
+        };
+        syncUI();
+      }
+
+      function handlePointerMove(evt) {
+        const pos = getCanvasLogicalPos(evt);
+        state.pointerPos = pos;
+
+        if (!state.isPointerDown || state.phase !== 'editing') return;
+        evt.preventDefault();
+
+        if (state.tool === 'erase') {
+          eraseStrokeAt(pos);
+          return;
+        }
+
+        if (!state.activeStroke) return;
+
+        const pts = state.activeStroke.points;
+        const last = pts[pts.length - 1];
+        const segLen = dist(last, pos);
+        if (segLen < MIN_POINT_DIST) return;
+
+        const rem = getRemainingInk();
+        if (rem <= 0.5) {
+          state.inkWarnFlash = 1;
+          AudioFX.inkEmpty();
+          commitActiveStroke();
+          state.isPointerDown = false;
+          return;
+        }
+
+        if (segLen <= rem) {
+          pts.push({ x: pos.x, y: pos.y });
+          state.activeStroke.length += segLen;
+        } else {
+          // Clamp exact final point to remaining length s
+          const ratio = rem / segLen;
+          const clamped = {
+            x: last.x + (pos.x - last.x) * ratio,
+            y: last.y + (pos.y - last.y) * ratio
+          };
+          pts.push(clamped);
+          state.activeStroke.length += rem;
+          state.inkWarnFlash = 1;
+          AudioFX.inkEmpty();
+          commitActiveStroke();
+          state.isPointerDown = false;
+        }
+
+        syncUI();
+      }
+
+      function commitActiveStroke() {
+        if (state.activeStroke && state.activeStroke.points.length >= 2 && state.activeStroke.length >= 2) {
+          state.strokes.push(state.activeStroke);
+        }
+        state.activeStroke = null;
+        syncUI();
+      }
+
+      function handlePointerUp(evt) {
+        if (state.isPointerDown) {
+          state.isPointerDown = false;
+          commitActiveStroke();
+        }
+        try {
+          canvas.releasePointerCapture(evt.pointerId);
+        } catch (e) {}
+      }
+
+      // ============================================================
+      // 9. Canvas Rendering
+      // ============================================================
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(200, Math.floor(rect.width * dpr));
+        const h = Math.max(200, Math.floor(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+      }
+
+      function drawBoardBackground() {
+        // Warm drafting paper backdrop
+        ctx.fillStyle = '#faf6ef';
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        // Subtle grid
+        ctx.strokeStyle = 'rgba(148, 130, 108, 0.14)';
+        ctx.lineWidth = 1;
+        const gridStep = 38;
+        ctx.beginPath();
+        for (let x = WALL_MARGIN; x <= LOGICAL_W - WALL_MARGIN; x += gridStep) {
+          ctx.moveTo(x, DRAW_MIN_Y);
+          ctx.lineTo(x, DRAW_MAX_Y);
+        }
+        for (let y = DRAW_MIN_Y; y <= DRAW_MAX_Y; y += gridStep) {
+          ctx.moveTo(WALL_MARGIN, y);
+          ctx.lineTo(LOGICAL_W - WALL_MARGIN, y);
+        }
+        ctx.stroke();
+
+        // Drawable zone boundaries
+        ctx.save();
+        ctx.setLineDash([7, 7]);
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(WALL_MARGIN + 4, DRAW_MIN_Y);
+        ctx.lineTo(LOGICAL_W - WALL_MARGIN - 4, DRAW_MIN_Y);
+        ctx.moveTo(WALL_MARGIN + 4, DRAW_MAX_Y);
+        ctx.lineTo(LOGICAL_W - WALL_MARGIN - 4, DRAW_MAX_Y);
+        ctx.stroke();
+        ctx.restore();
+
+        // Side wooden frame rails
+        const railGradLeft = ctx.createLinearGradient(0, 0, WALL_MARGIN, 0);
+        railGradLeft.addColorStop(0, '#784421');
+        railGradLeft.addColorStop(1, '#a05a2c');
+        ctx.fillStyle = railGradLeft;
+        ctx.fillRect(0, 0, WALL_MARGIN, LOGICAL_H);
+
+        const railGradRight = ctx.createLinearGradient(LOGICAL_W - WALL_MARGIN, 0, LOGICAL_W, 0);
+        railGradRight.addColorStop(0, '#a05a2c');
+        railGradRight.addColorStop(1, '#784421');
+        ctx.fillStyle = railGradRight;
+        ctx.fillRect(LOGICAL_W - WALL_MARGIN, 0, WALL_MARGIN, LOGICAL_H);
+
+        // Top & bottom trim bars
+        ctx.fillStyle = '#5c3317';
+        ctx.fillRect(0, 0, LOGICAL_W, 10);
+        ctx.fillRect(0, LOGICAL_H - 10, LOGICAL_W, 10);
+      }
+
+      function drawSpouts() {
+        const pulse = 0.5 + 0.5 * Math.sin(state.animTime * 5.2);
+
+        for (const s of state.spouts) {
+          const isActive = s.index === state.n;
+          const halfW = s.width * 0.5;
+          const topW = halfW * 1.16;
+
+          ctx.save();
+          if (isActive) {
+            ctx.shadowColor = s.color.hex;
+            ctx.shadowBlur = 12 + pulse * 10;
+          }
+
+          // Spout funnel body
+          ctx.beginPath();
+          ctx.moveTo(s.x - topW, SPOUT_TOP_Y);
+          ctx.lineTo(s.x + topW, SPOUT_TOP_Y);
+          ctx.lineTo(s.x + halfW * 0.72, SPOUT_BOTTOM_Y);
+          ctx.lineTo(s.x - halfW * 0.72, SPOUT_BOTTOM_Y);
+          ctx.closePath();
+
+          ctx.fillStyle = isActive ? s.color.hex : s.color.light;
+          ctx.fill();
+          ctx.lineWidth = isActive ? 3 : 2;
+          ctx.strokeStyle = isActive ? s.color.dark : 'rgba(15, 23, 42, 0.3)';
+          ctx.stroke();
+          ctx.restore();
+
+          // Number badge
+          ctx.fillStyle = isActive ? '#ffffff' : '#1e293b';
+          ctx.font = 'bold 16px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(s.index + 1), s.x, (SPOUT_TOP_Y + SPOUT_BOTTOM_Y) * 0.5 - 2);
+
+          // Active spout preview ball & downward pointer
+          if (isActive) {
+            if (state.phase === 'editing') {
+              drawBallVisual(s.x, SPOUT_BOTTOM_Y + BALL_RADIUS + 2, BALL_RADIUS, s.color);
+              // Animated drop chevron
+              const arrowY = SPOUT_BOTTOM_Y + BALL_RADIUS * 2 + 13 + pulse * 5;
+              ctx.strokeStyle = s.color.hex;
+              ctx.lineWidth = 3;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              ctx.beginPath();
+              ctx.moveTo(s.x - 8, arrowY - 5);
+              ctx.lineTo(s.x, arrowY + 3);
+              ctx.lineTo(s.x + 8, arrowY - 5);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      function drawCups() {
+        const pulse = 0.5 + 0.5 * Math.sin(state.animTime * 5.2);
+
+        for (const cup of state.cups) {
+          const isTarget = cup.index === state.m;
+          const w = cup.right - cup.left;
+          const h = cup.bottom - cup.top;
+
+          ctx.save();
+          if (isTarget) {
+            // Soft highlight column above target cup
+            const grad = ctx.createLinearGradient(0, cup.top - 36, 0, cup.bottom);
+            grad.addColorStop(0, 'rgba(255,255,255,0)');
+            grad.addColorStop(1, cup.color.hex + '2a');
+            ctx.fillStyle = grad;
+            ctx.fillRect(cup.left, cup.top - 36, w, h + 36);
+          }
+
+          // Cup interior tint
+          ctx.fillStyle = isTarget ? cup.color.hex + '33' : cup.color.light + '44';
+          ctx.fillRect(cup.left, cup.top, w, h);
+
+          // U-shaped cup walls
+          ctx.strokeStyle = isTarget ? cup.color.hex : cup.color.dark;
+          ctx.lineWidth = isTarget ? 6 : 4.5;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          if (isTarget) {
+            ctx.shadowColor = cup.color.hex;
+            ctx.shadowBlur = 10 + pulse * 8;
+          }
+          ctx.beginPath();
+          ctx.moveTo(cup.left, cup.top);
+          ctx.lineTo(cup.left, cup.bottom);
+          ctx.lineTo(cup.right, cup.bottom);
+          ctx.lineTo(cup.right, cup.top);
+          ctx.stroke();
+          ctx.restore();
+
+          // Cup label
+          ctx.fillStyle = isTarget ? cup.color.dark : '#334155';
+          ctx.font = isTarget ? '800 18px Inter, sans-serif' : '700 15px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(cup.index + 1), cup.cx, cup.bottom - 26);
+
+          if (isTarget) {
+            // Target badge above cup
+            const badgeY = cup.top - 15 - pulse * 4;
+            ctx.fillStyle = cup.color.hex;
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.fillText('★ 目标', cup.cx, badgeY);
+          }
+        }
+      }
+
+      function drawPegs() {
+        const woodPalettes = [
+          { fill: '#d69e63', stroke: '#8c5324', grain: 'rgba(120, 62, 20, 0.22)' },
+          { fill: '#c8894b', stroke: '#7c471d', grain: 'rgba(105, 52, 16, 0.22)' },
+          { fill: '#deb07a', stroke: '#965c29', grain: 'rgba(130, 72, 24, 0.22)' }
+        ];
+
+        for (const peg of state.pegs) {
+          if (peg.hitFlash > 0) {
+            peg.hitFlash = Math.max(0, peg.hitFlash - 0.06);
+          }
+          const wp = woodPalettes[peg.woodTone];
+          const verts = peg.verts;
+
+          ctx.save();
+          // Drop shadow
+          ctx.shadowColor = 'rgba(45, 25, 10, 0.24)';
+          ctx.shadowBlur = 7;
+          ctx.shadowOffsetX = 2;
+          ctx.shadowOffsetY = 4;
+
+          ctx.beginPath();
+          ctx.moveTo(verts[0].x, verts[0].y);
+          for (let i = 1; i < verts.length; i++) {
+            ctx.lineTo(verts[i].x, verts[i].y);
+          }
+          ctx.closePath();
+
+          ctx.fillStyle = wp.fill;
+          ctx.fill();
+
+          // Hit highlight overlay
+          if (peg.hitFlash > 0) {
+            ctx.fillStyle = `rgba(255, 250, 220, ${peg.hitFlash * 0.45})`;
+            ctx.fill();
+          }
+
+          ctx.shadowColor = 'transparent';
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = wp.stroke;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+
+          // Wood grain subtle inner line
+          ctx.strokeStyle = wp.grain;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          const gx = Math.cos(peg.angle) * (peg.size * 0.45);
+          const gy = Math.sin(peg.angle) * (peg.size * 0.45);
+          ctx.moveTo(peg.cx - gx, peg.cy - gy);
+          ctx.lineTo(peg.cx + gx, peg.cy + gy);
+          ctx.stroke();
+
+          // Center brass peg nail
+          ctx.beginPath();
+          ctx.arc(peg.cx, peg.cy, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#784421';
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawStrokes() {
+        const all = state.activeStroke ? state.strokes.concat([state.activeStroke]) : state.strokes;
+
+        for (const stroke of all) {
+          const pts = stroke.points;
+          if (pts.length < 2) continue;
+
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          // Soft outer glow
+          ctx.strokeStyle = state.tool === 'erase' && state.phase === 'editing'
+            ? 'rgba(239, 68, 68, 0.24)'
+            : 'rgba(37, 99, 235, 0.22)';
+          ctx.lineWidth = CURVE_HALF_W * 2 + 5;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.stroke();
+
+          // Main solid guide rail
+          ctx.strokeStyle = '#1d4ed8';
+          ctx.lineWidth = CURVE_HALF_W * 2;
+          ctx.stroke();
+
+          // Specular highlight core
+          ctx.strokeStyle = '#93c5fd';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Ink remaining cursor hint while drawing
+        if (state.phase === 'editing' && state.isPointerDown && state.tool === 'draw' && state.pointerPos) {
+          const rem = Math.round(getRemainingInk());
+          const px = Math.min(LOGICAL_W - 60, Math.max(60, state.pointerPos.x));
+          const py = Math.max(DRAW_MIN_Y + 20, state.pointerPos.y - 24);
+          ctx.save();
+          ctx.fillStyle = rem <= 25 ? '#dc2626' : '#0f172a';
+          ctx.beginPath();
+          ctx.roundRect(px - 36, py - 12, 72, 22, 6);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`余 ${rem} px`, px, py - 1);
+          ctx.restore();
+        }
+      }
+
+      function drawBallVisual(x, y, r, colorObj) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.35)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 3;
+
+        const grad = ctx.createRadialGradient(x - r * 0.32, y - r * 0.32, r * 0.12, x, y, r);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.32, colorObj.light);
+        grad.addColorStop(0.75, colorObj.hex);
+        grad.addColorStop(1, colorObj.dark);
+
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = colorObj.dark;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawRunningBall() {
+        if (!state.ball) return;
+
+        // Motion trail
+        for (let i = 0; i < state.ballTrail.length; i++) {
+          const pt = state.ballTrail[i];
+          const alpha = ((i + 1) / state.ballTrail.length) * 0.32;
+          const r = BALL_RADIUS * (0.3 + 0.55 * ((i + 1) / state.ballTrail.length));
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = state.ball.color.hex + Math.floor(alpha * 255).toString(16).padStart(2, '0');
+          ctx.fill();
+        }
+
+        drawBallVisual(state.ball.x, state.ball.y, state.ball.radius, state.ball.color);
+      }
+
+      function updateAndDrawParticles(dt) {
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.vy += 420 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vrot * dt;
+          p.life -= dt * 0.85;
+          if (p.life <= 0) {
+            state.particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size * 0.5, -p.size * 0.3, p.size, p.size * 0.6);
+          ctx.restore();
+        }
+      }
+
+      function render(dt) {
+        resizeCanvas();
+        const scaleX = canvas.width / LOGICAL_W;
+        const scaleY = canvas.height / LOGICAL_H;
+
+        ctx.save();
+        ctx.scale(scaleX, scaleY);
+
+        drawBoardBackground();
+        drawPegs();
+        drawStrokes();
+        drawSpouts();
+        drawCups();
+        drawRunningBall();
+        updateAndDrawParticles(dt);
+
+        // Ink limit warning border flash
+        if (state.inkWarnFlash > 0) {
+          state.inkWarnFlash = Math.max(0, state.inkWarnFlash - dt * 3);
+          ctx.strokeStyle = `rgba(239, 68, 68, ${state.inkWarnFlash * 0.7})`;
+          ctx.lineWidth = 6;
+          ctx.strokeRect(WALL_MARGIN + 3, DRAW_MIN_Y + 3, LOGICAL_W - WALL_MARGIN * 2 - 6, DRAW_MAX_Y - DRAW_MIN_Y - 6);
+        }
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 10. UI Sync, Toast & Modals
+      // ============================================================
+      function setTool(toolName) {
+        state.tool = toolName;
+        btnToolDraw.classList.toggle('active', toolName === 'draw');
+        btnToolErase.classList.toggle('active', toolName === 'erase');
+        updateCanvasCursor();
+      }
+
+      function updateCanvasCursor() {
+        canvas.classList.remove('eraser-cursor', 'locked-cursor');
+        if (state.phase !== 'editing') {
+          canvas.classList.add('locked-cursor');
+        } else if (state.tool === 'erase') {
+          canvas.classList.add('eraser-cursor');
+        }
+      }
+
+      function syncUI() {
+        // Level & stars badges
+        if (state.mode === 'campaign') {
+          const cfg = LEVELS[state.levelIndex];
+          elLevelBadge.textContent = `第 ${cfg.id} / ${LEVELS.length} 关 · ${cfg.title}`;
+        } else {
+          elLevelBadge.textContent = `自定义关卡`;
+        }
+
+        const totalStars = Object.values(state.starsByLevel).reduce((a, b) => a + b, 0);
+        elStarTotalBadge.textContent = `⭐ ${totalStars} / ${LEVELS.length * 3}`;
+
+        // Mission strip
+        const src = state.spouts[state.n];
+        const tgt = state.cups[state.m];
+        if (src && tgt) {
+          elSourceDot.style.background = src.color.hex;
+          elSourceDot.style.color = src.color.hex;
+          elSourceLabel.textContent = `${state.n + 1}号${src.color.name}出口`;
+
+          elTargetDot.style.background = tgt.color.hex;
+          elTargetDot.style.color = tgt.color.hex;
+          elTargetLabel.textContent = `${state.m + 1}号${tgt.color.name}杯`;
+        }
+        elMissionParams.innerHTML = `<span>出口 N=${state.N}</span><span>杯子 M=${state.M}</span><span>木桩 ${state.pegs.length}</span>`;
+
+        // Ink meter
+        const rem = Math.round(getRemainingInk());
+        const pct = Math.max(0, Math.min(100, (rem / state.maxInk) * 100));
+        elInkRemaining.textContent = String(rem);
+        elInkTotal.textContent = `/ ${state.maxInk} px`;
+        elInkBarFill.style.width = `${pct}%`;
+        elInkBarFill.classList.toggle('low', pct > 0 && pct <= 25);
+        elInkBarFill.classList.toggle('empty', pct <= 0.5);
+        elStrokeCountLabel.textContent = `${state.strokes.length} 段曲线`;
+
+        if (rem <= 0) {
+          elInkHint.textContent = '曲线长度已达上限 s！可使用橡皮擦或撤销释放额度。';
+        } else {
+          elInkHint.textContent = '在虚线区域内按住拖动绘制引导曲线，曲线总长度不能超过上限 s。';
+        }
+
+        // Launch button & status
+        const isEditing = state.phase === 'editing';
+        btnLaunch.classList.toggle('running', !isEditing);
+        btnLaunch.textContent = isEditing ? '▶ 释放小球 (空格)' : '↺ 收回小球并调整 (空格)';
+
+        const statusMap = {
+          editing: '准备绘制',
+          running: '模拟下落中...',
+          won: '已通关',
+          lost: '等待重试'
+        };
+        elStatusLabel.textContent = statusMap[state.phase] || '准备绘制';
+
+        btnToolDraw.disabled = !isEditing;
+        btnToolErase.disabled = !isEditing;
+        btnUndo.disabled = !isEditing || state.strokes.length === 0;
+        btnClear.disabled = !isEditing || state.strokes.length === 0;
+
+        elStatN.textContent = String(state.N);
+        elStatM.textContent = String(state.M);
+        elStatAttempts.textContent = String(state.attempts);
+
+        updateCanvasCursor();
+      }
+
+      function showToast({ title, stars, desc, buttons }) {
+        elToastTitle.textContent = title;
+        elToastStars.textContent = stars > 0 ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
+        elToastStars.style.display = stars > 0 ? 'block' : 'none';
+        elToastDesc.textContent = desc;
+
+        elToastActions.innerHTML = '';
+        for (const b of buttons) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = b.primary ? 'btn-primary' : 'btn-secondary';
+          btn.style.width = 'auto';
+          btn.style.padding = '9px 15px';
+          btn.style.fontSize = '13px';
+          btn.textContent = b.label;
+          btn.addEventListener('click', b.onClick);
+          elToastActions.appendChild(btn);
+        }
+        elResultToast.classList.add('visible');
+      }
+
+      function hideToast() {
+        elResultToast.classList.remove('visible');
+      }
+
+      function renderLevelGrid() {
+        elLevelGrid.innerHTML = '';
+        LEVELS.forEach((lvl, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const earned = state.starsByLevel[lvl.id] || 0;
+          btn.className = 'level-cell' +
+            (state.mode === 'campaign' && state.levelIndex === idx ? ' current' : '') +
+            (earned > 0 ? ' cleared' : '');
+
+          const numSpan = document.createElement('span');
+          numSpan.className = 'level-num';
+          numSpan.textContent = String(lvl.id);
+
+          const starSpan = document.createElement('span');
+          starSpan.className = 'level-stars';
+          starSpan.textContent = earned > 0 ? '★'.repeat(earned) : `s=${lvl.s}`;
+
+          btn.appendChild(numSpan);
+          btn.appendChild(starSpan);
+          btn.addEventListener('click', () => {
+            loadLevel(idx, false);
+            closeModal();
+          });
+          elLevelGrid.appendChild(btn);
+        });
+      }
+
+      function openModal() {
+        renderLevelGrid();
+        elLevelModal.classList.add('open');
+      }
+
+      function closeModal() {
+        elLevelModal.classList.remove('open');
+      }
+
+      // ============================================================
+      // 11. Main Loop & Event Wiring
+      // ============================================================
+      function gameLoop(ts) {
+        if (!state.lastFrameTs) state.lastFrameTs = ts;
+        const dt = Math.min(0.033, Math.max(0.001, (ts - state.lastFrameTs) / 1000));
+        state.lastFrameTs = ts;
+        state.animTime += dt;
+
+        stepPhysics(dt);
+        render(dt);
+
+        state.rafId = requestAnimationFrame(gameLoop);
+      }
+
+      function bindEvents() {
+        canvas.addEventListener('pointerdown', handlePointerDown);
+        canvas.addEventListener('pointermove', handlePointerMove);
+        canvas.addEventListener('pointerup', handlePointerUp);
+        canvas.addEventListener('pointercancel', handlePointerUp);
+
+        btnLaunch.addEventListener('click', launchBall);
+        btnToolDraw.addEventListener('click', () => setTool('draw'));
+        btnToolErase.addEventListener('click', () => setTool('erase'));
+
+        btnUndo.addEventListener('click', () => {
+          if (state.phase !== 'editing' || state.strokes.length === 0) return;
+          state.strokes.pop();
+          syncUI();
+        });
+
+        btnClear.addEventListener('click', () => {
+          if (state.phase !== 'editing') return;
+          state.strokes = [];
+          state.activeStroke = null;
+          syncUI();
+        });
+
+        btnReroll.addEventListener('click', () => {
+          loadLevel(state.levelIndex, true);
+        });
+
+        btnMute.addEventListener('click', () => {
+          AudioFX.muted = !AudioFX.muted;
+          btnMute.textContent = AudioFX.muted ? '🔇 静音' : '🔊 音效';
+        });
+
+        btnOpenLevels.addEventListener('click', openModal);
+        btnCloseModal.addEventListener('click', closeModal);
+        elLevelModal.addEventListener('click', (e) => {
+          if (e.target === elLevelModal) closeModal();
+        });
+
+        tabCampaign.addEventListener('click', () => {
+          tabCampaign.classList.add('active');
+          tabCustom.classList.remove('active');
+          paneCampaign.style.display = 'block';
+          paneCustom.style.display = 'none';
+        });
+
+        tabCustom.addEventListener('click', () => {
+          tabCustom.classList.add('active');
+          tabCampaign.classList.remove('active');
+          paneCampaign.style.display = 'none';
+          paneCustom.style.display = 'block';
+        });
+
+        rangeCustomN.addEventListener('input', () => { valCustomN.textContent = rangeCustomN.value; });
+        rangeCustomM.addEventListener('input', () => { valCustomM.textContent = rangeCustomM.value; });
+        rangeCustomPegs.addEventListener('input', () => { valCustomPegs.textContent = rangeCustomPegs.value; });
+        rangeCustomS.addEventListener('input', () => { valCustomS.textContent = `${rangeCustomS.value} px`; });
+
+        btnStartCustom.addEventListener('click', () => {
+          state.mode = 'custom';
+          state.customConfig = {
+            N: Number(rangeCustomN.value),
+            M: Number(rangeCustomM.value),
+            pegs: Number(rangeCustomPegs.value),
+            s: Number(rangeCustomS.value)
+          };
+          loadLevel(0, true);
+          closeModal();
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (elLevelModal.classList.contains('open')) {
+            if (e.key === 'Escape') closeModal();
+            return;
+          }
+          if (e.code === 'Space') {
+            e.preventDefault();
+            launchBall();
+          } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+            if (state.phase === 'editing' && state.strokes.length > 0) {
+              e.preventDefault();
+              state.strokes.pop();
+              syncUI();
+            }
+          }
+        });
+
+        window.addEventListener('resize', () => {
+          resizeCanvas();
+          render(0.016);
+        });
+      }
+
+      window.addEventListener('load', () => {
+        bindEvents();
+        loadLevel(0, false);
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.rafId = requestAnimationFrame(gameLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
