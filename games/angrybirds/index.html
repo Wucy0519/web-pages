@@ -1,0 +1,3316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>愤怒的小鸟 · 巅峰版 | ANGRY BIRDS: APEX</title>
+<style>
+  :root {
+    --gold: #ffd54f;
+    --gold-deep: #ff9800;
+    --crimson: #ff3b47;
+    --crimson-deep: #b71c1c;
+    --cyan: #38e8ff;
+    --emerald: #4ade80;
+    --glass-bg: rgba(14, 18, 30, 0.62);
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --glass-highlight: rgba(255, 255, 255, 0.08);
+    --font-display: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #090d16;
+    font-family: var(--font-display);
+    color: #fff;
+  }
+
+  #gameCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #gameCanvas:active { cursor: grabbing; }
+
+  /* Cinematic Vignette */
+  .vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 58%, rgba(4, 8, 18, 0.45) 100%);
+    z-index: 2;
+  }
+
+  /* ================= HUD ================= */
+  #hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  #hud.visible { opacity: 1; }
+
+  .hud-top {
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+  }
+
+  .glass-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #fff;
+    font-size: 19px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s, border-color 0.2s;
+  }
+  .glass-btn:hover {
+    transform: translateY(-2px) scale(1.05);
+    background: rgba(30, 38, 60, 0.8);
+    border-color: rgba(255, 213, 79, 0.55);
+  }
+  .glass-btn:active { transform: scale(0.94); }
+
+  .hud-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .level-pill {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 9px 20px;
+    border-radius: 999px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+  .level-badge {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+    color: #1a1200;
+  }
+  .level-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .pig-counter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 12px;
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 14px;
+    font-weight: 800;
+    color: #86efac;
+  }
+
+  .ability-prompt {
+    padding: 7px 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255, 59, 71, 0.88), rgba(255, 152, 0, 0.88));
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    box-shadow: 0 0 24px rgba(255, 100, 50, 0.6);
+    opacity: 0;
+    transform: translateY(-8px) scale(0.92);
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ability-prompt.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    animation: pulseGlow 1.1s infinite alternate;
+  }
+  @keyframes pulseGlow {
+    from { box-shadow: 0 0 16px rgba(255, 120, 40, 0.55); }
+    to { box-shadow: 0 0 32px rgba(255, 213, 79, 0.95); }
+  }
+
+  /* Scoreboard Card */
+  .score-panel {
+    min-width: 210px;
+    padding: 10px 18px;
+    border-radius: 16px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    text-align: right;
+  }
+  .score-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .score-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: rgba(255, 255, 255, 0.62);
+    text-transform: uppercase;
+  }
+  .score-value {
+    font-size: 26px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #fff 20%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 8px rgba(255, 190, 40, 0.35));
+  }
+  .star-meter {
+    margin-top: 7px;
+    position: relative;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: visible;
+  }
+  .star-meter-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff7043, var(--gold), #fff176);
+    box-shadow: 0 0 12px rgba(255, 213, 79, 0.7);
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .star-markers {
+    position: absolute;
+    inset: -6px 0 0 0;
+    pointer-events: none;
+  }
+  .star-mark {
+    position: absolute;
+    transform: translateX(-50%);
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.28);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s;
+  }
+  .star-mark.lit {
+    color: var(--gold);
+    transform: translateX(-50%) scale(1.28);
+    filter: drop-shadow(0 0 6px rgba(255, 213, 79, 0.9));
+  }
+
+  /* Bottom Bird Queue Tray */
+  .hud-bottom {
+    position: absolute;
+    bottom: 18px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .bird-tray {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-radius: 18px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .tray-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-right: 4px;
+  }
+  .bird-chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 12px;
+    font-weight: 700;
+    transition: all 0.25s ease;
+  }
+  .bird-chip.current {
+    background: rgba(255, 213, 79, 0.2);
+    border-color: var(--gold);
+    box-shadow: 0 0 14px rgba(255, 213, 79, 0.35);
+  }
+  .bird-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    box-shadow: inset -2px -2px 4px rgba(0,0,0,0.35), 0 0 8px currentColor;
+  }
+
+  .controls-hint {
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: rgba(10, 14, 24, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(10px);
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.72);
+    display: flex;
+    gap: 14px;
+  }
+  .controls-hint kbd {
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  /* Combo Banner */
+  #comboBanner {
+    position: fixed;
+    top: 118px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.7);
+    z-index: 15;
+    pointer-events: none;
+    opacity: 0;
+    text-align: center;
+    transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  #comboBanner.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  .combo-text {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    font-style: italic;
+    background: linear-gradient(180deg, #fff 0%, #ffe066 48%, #ff6b35 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 16px rgba(255, 90, 20, 0.75));
+  }
+
+  /* ================= OVERLAYS & MODALS ================= */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 35%, rgba(16, 24, 48, 0.45), rgba(6, 10, 20, 0.82));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Main Title Screen */
+  .title-card {
+    text-align: center;
+    max-width: 680px;
+    width: 92%;
+    padding: 44px 36px 38px;
+    border-radius: 30px;
+    background: linear-gradient(160deg, rgba(20, 28, 48, 0.78), rgba(10, 14, 26, 0.88));
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transform: translateY(18px) scale(0.96);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .overlay.active .title-card {
+    transform: translateY(0) scale(1);
+  }
+
+  .studio-tag {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(255, 213, 79, 0.12);
+    border: 1px solid rgba(255, 213, 79, 0.35);
+    margin-bottom: 14px;
+  }
+
+  .game-logo {
+    font-size: clamp(38px, 6vw, 62px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1.08;
+    background: linear-gradient(180deg, #ffffff 0%, #ffe082 46%, #ff7043 85%, #d32f2f 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 8px 24px rgba(255, 70, 40, 0.45));
+    position: relative;
+  }
+  .game-subtitle {
+    margin-top: 8px;
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: rgba(255, 255, 255, 0.68);
+    font-weight: 600;
+  }
+
+  .hero-badges {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 22px 0 30px;
+  }
+  .hero-badge {
+    padding: 6px 13px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .btn-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .aaa-btn {
+    position: relative;
+    overflow: hidden;
+    padding: 15px 34px;
+    border-radius: 16px;
+    border: none;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s;
+  }
+  .aaa-btn::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 45%;
+    height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+    transform: rotate(24deg);
+    transition: left 0.55s ease;
+  }
+  .aaa-btn:hover::after { left: 130%; }
+  .aaa-btn:hover { transform: translateY(-3px) scale(1.03); }
+  .aaa-btn:active { transform: scale(0.96); }
+
+  .aaa-btn.primary {
+    background: linear-gradient(135deg, #ff5252 0%, #ff7043 50%, #ffa726 100%);
+    box-shadow: 0 12px 32px rgba(255, 82, 82, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  .aaa-btn.secondary {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+  }
+  .aaa-btn.secondary:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 213, 79, 0.55);
+  }
+
+  /* Level Select Grid */
+  .modal-box {
+    max-width: 820px;
+    width: 92%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 32px 32px 28px;
+    border-radius: 28px;
+    background: linear-gradient(160deg, rgba(18, 25, 44, 0.88), rgba(10, 14, 26, 0.94));
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .modal-title {
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 1px;
+  }
+
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .level-card {
+    position: relative;
+    padding: 20px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s, background 0.22s;
+  }
+  .level-card:hover {
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 213, 79, 0.65);
+  }
+  .level-card-banner {
+    height: 6px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .level-card-num {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .level-card-name {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 4px 0 8px;
+  }
+  .level-card-desc {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.68);
+    line-height: 1.45;
+    margin-bottom: 14px;
+  }
+  .level-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-stars {
+    font-size: 17px;
+    letter-spacing: 2px;
+  }
+  .card-best {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  /* Guide Grid */
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .guide-item {
+    padding: 16px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .guide-item h4 {
+    font-size: 15px;
+    margin: 8px 0 6px;
+  }
+  .guide-item p {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.72);
+    line-height: 1.5;
+  }
+
+  /* Result Modal */
+  .result-card {
+    text-align: center;
+    max-width: 480px;
+    width: 90%;
+    padding: 36px 32px;
+    border-radius: 28px;
+    background: linear-gradient(160deg, rgba(22, 30, 52, 0.92), rgba(10, 14, 26, 0.96));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
+  }
+  .result-title {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .result-title.win {
+    background: linear-gradient(180deg, #fff, var(--gold), #ff9800);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .result-title.lose {
+    background: linear-gradient(180deg, #fff, #ff8a80, #ff5252);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .result-stars {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin: 10px 0 22px;
+    font-size: 46px;
+  }
+  .r-star {
+    color: rgba(255, 255, 255, 0.14);
+    transform: scale(0.5);
+    transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .r-star.earned {
+    color: var(--gold);
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 18px rgba(255, 213, 79, 0.85));
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .stat-box {
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .stat-box .k {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.58);
+    margin-bottom: 4px;
+  }
+  .stat-box .v {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--gold);
+  }
+
+  @media (max-width: 720px) {
+    .controls-hint { display: none; }
+    .score-panel { min-width: 150px; padding: 8px 12px; }
+    .score-value { font-size: 20px; }
+    .level-pill { padding: 7px 12px; gap: 8px; }
+    .level-title { font-size: 13px; }
+  }
+</style>
+</head>
+<body><style>
+a.catalog-back{position:fixed;top:12px;left:12px;z-index:9999;display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:#9d2c1a;color:#fffaf3;border:1px solid #9d2c1a;text-decoration:none;font:14px/1.4 "PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;box-shadow:0 8px 20px rgba(80,30,16,.18)}
+a.catalog-back:hover{filter:brightness(1.05)}
+.hud-top{top:58px}
+</style>
+<a class="catalog-back" href="../../index.html">返回主界面</a>
+
+
+<canvas id="gameCanvas"></canvas>
+<div class="vignette"></div>
+
+<!-- IN-GAME HUD -->
+<div id="hud">
+  <div class="hud-top">
+    <div class="hud-group">
+      <button class="glass-btn" id="btnMenu" title="关卡选择">☰</button>
+      <button class="glass-btn" id="btnRestart" title="重新开始 (R)">↻</button>
+      <button class="glass-btn" id="btnCam" title="切换视角 (Tab)">👁</button>
+      <button class="glass-btn" id="btnSound" title="音效开关 (M)">🔊</button>
+    </div>
+
+    <div class="hud-center">
+      <div class="level-pill">
+        <span class="level-badge" id="hudLevelBadge">STAGE 01</span>
+        <span class="level-title" id="hudLevelName">晨曦翡翠谷</span>
+        <span class="pig-counter">🐷 <span id="hudPigsLeft">0</span></span>
+      </div>
+      <div class="ability-prompt" id="abilityPrompt">⚡ 点击屏幕或按空格释放技能</div>
+    </div>
+
+    <div class="score-panel">
+      <div class="score-row">
+        <span class="score-label">SCORE</span>
+        <span class="score-value" id="hudScore">0</span>
+      </div>
+      <div class="star-meter">
+        <div class="star-meter-fill" id="starMeterFill"></div>
+        <div class="star-markers">
+          <span class="star-mark" id="markStar1" style="left:35%">★</span>
+          <span class="star-mark" id="markStar2" style="left:68%">★</span>
+          <span class="star-mark" id="markStar3" style="left:96%">★</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="bird-tray" id="birdTray"></div>
+    <div class="controls-hint">
+      <span><kbd>拖拽</kbd> 瞄准发射</span>
+      <span><kbd>点击 / Space</kbd> 空中技能</span>
+      <span><kbd>拖动天空</kbd> 移动镜头</span>
+      <span><kbd>R</kbd> 重开</span>
+    </div>
+  </div>
+</div>
+
+<!-- COMBO BANNER -->
+<div id="comboBanner"><div class="combo-text" id="comboText">COMBO x3!</div></div>
+
+<!-- MAIN MENU OVERLAY -->
+<div class="overlay active" id="menuOverlay">
+  <div class="title-card">
+    <div class="studio-tag">AAA HTML5 PHYSICS EDITION</div>
+    <h1 class="game-logo">愤怒的小鸟 · 巅峰版</h1>
+    <div class="game-subtitle">ANGRY BIRDS : APEX</div>
+    <div class="hero-badges">
+      <span class="hero-badge">⚡ 实时刚体物理与碎裂特效</span>
+      <span class="hero-badge">🌋 五大动态光影生态关卡</span>
+      <span class="hero-badge">🐦 四大专属主动技小鸟</span>
+      <span class="hero-badge">🎵 实时合成3A音效引擎</span>
+    </div>
+    <div class="btn-row">
+      <button class="aaa-btn primary" id="btnStartGame">开始征程</button>
+      <button class="aaa-btn secondary" id="btnOpenLevels">关卡选择</button>
+      <button class="aaa-btn secondary" id="btnOpenGuide">小鸟图鉴</button>
+    </div>
+  </div>
+</div>
+
+<!-- LEVEL SELECT OVERLAY -->
+<div class="overlay" id="levelOverlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">🗺️ 战役关卡选择</div>
+      <button class="glass-btn" id="btnCloseLevels">✕</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+  </div>
+</div>
+
+<!-- GUIDE OVERLAY -->
+<div class="overlay" id="guideOverlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">📖 战队图鉴与操作指南</div>
+      <button class="glass-btn" id="btnCloseGuide">✕</button>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-item">
+        <div style="font-size:28px">🔴</div>
+        <h4 style="color:#ff6b6b">怒红 Red · 战吼冲击</h4>
+        <p>均衡主力。飞行途中点击屏幕或按空格释放<strong>径向冲击波</strong>，震翻周围木块与绿猪。</p>
+      </div>
+      <div class="guide-item">
+        <div style="font-size:28px">🟡</div>
+        <h4 style="color:#ffd54f">疾风 Chuck · 超音速突进</h4>
+        <p>飞行中触发<strong>2.5倍超音速冲刺</strong>并拉出残影，对<strong>木质结构</strong>造成毁灭性穿透伤害。</p>
+      </div>
+      <div class="guide-item">
+        <div style="font-size:28px">⚫</div>
+        <h4 style="color:#ff9800">爆炎 Bomb · 聚变爆破</h4>
+        <p>重型爆破专家。空中点击或撞击后触发<strong>巨型冲击波爆炸</strong>，轻松粉碎<strong>岩石堡垒</strong>。</p>
+      </div>
+      <div class="guide-item">
+        <div style="font-size:28px">🔵</div>
+        <h4 style="color:#38e8ff">分身 Blues · 三重分裂</h4>
+        <p>飞行中点击瞬间<strong>一分为三</strong>，呈扇形覆盖打击，专克<strong>冰晶玻璃</strong>防线。</p>
+      </div>
+    </div>
+    <div style="padding:14px 16px;border-radius:14px;background:rgba(255,213,79,0.08);border:1px solid rgba(255,213,79,0.22);font-size:13px;color:rgba(255,255,255,0.85);line-height:1.6;">
+      💡 <strong>进阶技巧：</strong> 优先引爆红色 <strong>TNT 炸药箱</strong> 触发连锁爆破；发射前拖动空白天空可自由巡视敌方堡垒结构；剩余未发射的小鸟每只奖励 <strong>+10,000 分</strong>！
+    </div>
+  </div>
+</div>
+
+<!-- RESULT OVERLAY -->
+<div class="overlay" id="resultOverlay">
+  <div class="result-card">
+    <div class="result-title win" id="resultTitle">战役胜利！</div>
+    <div class="result-stars">
+      <span class="r-star" id="rStar1">★</span>
+      <span class="r-star" id="rStar2">★</span>
+      <span class="r-star" id="rStar3">★</span>
+    </div>
+    <div class="result-stats">
+      <div class="stat-box">
+        <div class="k">本关得分</div>
+        <div class="v" id="resScore">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="k">历史最高</div>
+        <div class="v" id="resBest">0</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="aaa-btn secondary" id="btnResLevels">关卡列表</button>
+      <button class="aaa-btn secondary" id="btnResReplay">再战一次</button>
+      <button class="aaa-btn primary" id="btnResNext">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+     1. PROCEDURAL WEB AUDIO ENGINE (AAA Sound Effects without external files)
+     ===================================================================== */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+      this.lastStretchTime = 0;
+    }
+    unlock() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    }
+    toggle() {
+      this.muted = !this.muted;
+      return !this.muted;
+    }
+    _noiseBuffer(duration = 0.4) {
+      const sr = this.ctx.sampleRate;
+      const buf = this.ctx.createBuffer(1, sr * duration, sr);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      return buf;
+    }
+    playUI(pitch = 560) {
+      if (this.muted || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(pitch, t);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, t + 0.07);
+      gain.gain.setValueAtTime(0.11, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(gain).connect(this.ctx.destination);
+      osc.start(t); osc.stop(t + 0.1);
+    }
+    playStretch(tension) {
+      if (this.muted || !this.ctx) return;
+      const now = performance.now();
+      if (now - this.lastStretchTime < 85) return;
+      this.lastStretchTime = now;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      const base = 110 + tension * 150;
+      osc.frequency.setValueAtTime(base, t);
+      osc.frequency.linearRampToValueAtTime(base + 22, t + 0.05);
+      gain.gain.setValueAtTime(0.05, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+      osc.connect(gain).connect(this.ctx.destination);
+      osc.start(t); osc.stop(t + 0.07);
+    }
+    playLaunch(birdType) {
+      if (this.muted || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      // Elastic twang
+      const tw = this.ctx.createOscillator();
+      const twG = this.ctx.createGain();
+      tw.type = 'sawtooth';
+      tw.frequency.setValueAtTime(140, t);
+      tw.frequency.exponentialRampToValueAtTime(420, t + 0.14);
+      twG.gain.setValueAtTime(0.12, t);
+      twG.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      tw.connect(twG).connect(this.ctx.destination);
+      tw.start(t); tw.stop(t + 0.19);
+
+      // Bird battle chirp
+      const chirp = this.ctx.createOscillator();
+      const cG = this.ctx.createGain();
+      const map = { red: [520, 880, 620], yellow: [720, 1250, 980], black: [260, 420, 210], blue: [880, 1480, 1180] };
+      const f = map[birdType] || map.red;
+      chirp.type = 'sine';
+      chirp.frequency.setValueAtTime(f[0], t + 0.04);
+      chirp.frequency.exponentialRampToValueAtTime(f[1], t + 0.14);
+      chirp.frequency.exponentialRampToValueAtTime(f[2], t + 0.25);
+      cG.gain.setValueAtTime(0.14, t + 0.04);
+      cG.gain.exponentialRampToValueAtTime(0.001, t + 0.27);
+      chirp.connect(cG).connect(this.ctx.destination);
+      chirp.start(t + 0.04); chirp.stop(t + 0.28);
+    }
+    playAbility(birdType) {
+      if (this.muted || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      if (birdType === 'yellow') {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(300, t);
+        osc.frequency.exponentialRampToValueAtTime(1600, t + 0.18);
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.25);
+      } else if (birdType === 'blue') {
+        [780, 1040, 1320].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t + i * 0.04);
+          g.gain.setValueAtTime(0.12, t + i * 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.04 + 0.16);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(t + i * 0.04); osc.stop(t + i * 0.04 + 0.17);
+        });
+      } else if (birdType === 'red') {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(420, t);
+        osc.frequency.exponentialRampToValueAtTime(90, t + 0.28);
+        g.gain.setValueAtTime(0.24, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.31);
+      }
+    }
+    playImpact(material, intensity = 0.5) {
+      if (this.muted || !this.ctx) return;
+      const vol = Math.min(0.24, Math.max(0.03, intensity * 0.22));
+      const t = this.ctx.currentTime;
+      if (material === 'ice') {
+        // High crystalline clink
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1400 + Math.random() * 900, t);
+        osc.frequency.exponentialRampToValueAtTime(600, t + 0.12);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.14);
+      } else if (material === 'stone') {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(115 + Math.random() * 35, t);
+        osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+        g.gain.setValueAtTime(vol * 1.2, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.16);
+      } else {
+        // Wood knock
+        const src = this.ctx.createBufferSource();
+        src.buffer = this._noiseBuffer(0.09);
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 520 + Math.random() * 240;
+        filter.Q.value = 3.2;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(vol * 1.4, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        src.connect(filter).connect(g).connect(this.ctx.destination);
+        src.start(t);
+      }
+    }
+    playExplosion() {
+      if (this.muted || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      // Sub-bass boom
+      const sub = this.ctx.createOscillator();
+      const subG = this.ctx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(130, t);
+      sub.frequency.exponentialRampToValueAtTime(28, t + 0.55);
+      subG.gain.setValueAtTime(0.42, t);
+      subG.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+      sub.connect(subG).connect(this.ctx.destination);
+      sub.start(t); sub.stop(t + 0.62);
+
+      // Filtered noise blast
+      const src = this.ctx.createBufferSource();
+      src.buffer = this._noiseBuffer(0.65);
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1100, t);
+      filter.frequency.exponentialRampToValueAtTime(120, t + 0.6);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.36, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.64);
+      src.connect(filter).connect(g).connect(this.ctx.destination);
+      src.start(t);
+    }
+    playPigPop(combo = 1) {
+      if (this.muted || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+      const base = notes[Math.min(combo - 1, notes.length - 1)];
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(base * 0.75, t);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.5, t + 0.13);
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.connect(g).connect(this.ctx.destination);
+      osc.start(t); osc.stop(t + 0.19);
+    }
+    playStar(idx) {
+      if (this.muted || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      const freqs = [523.25, 659.25, 783.99];
+      const f = freqs[idx % 3];
+      [f, f * 1.5].forEach(freq => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.15, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.45);
+      });
+    }
+    playVictory() {
+      if (this.muted || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, t + i * 0.11);
+        g.gain.setValueAtTime(0.16, t + i * 0.11);
+        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.11 + 0.45);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(t + i * 0.11); osc.stop(t + i * 0.11 + 0.48);
+      });
+    }
+  }
+
+  const sfx = new SoundEngine();
+
+  /* =====================================================================
+     2. WORLD CONSTANTS, BIOMES & 5 HANDCRAFTED AAA LEVELS
+     ===================================================================== */
+  const WORLD_W = 2400;
+  const GROUND_Y = 700;
+  const SLING_X = 330;
+  const SLING_Y = GROUND_Y - 122;
+  const MAX_PULL = 118;
+  const LAUNCH_POWER = 11.4;
+  const GRAVITY = 880;
+
+  const BIRD_DEFS = {
+    red:    { name: '怒红 Red',   ability: '战吼冲击波', color: '#e53935', r: 20, mass: 2.3 },
+    yellow: { name: '疾风 Chuck', ability: '超音速冲刺', color: '#fdd835', r: 19, mass: 1.9 },
+    black:  { name: '爆炎 Bomb',  ability: '聚变爆破',   color: '#263238', r: 24, mass: 3.6 },
+    blue:   { name: '分身 Blues', ability: '三重分裂',   color: '#29b6f6', r: 15, mass: 1.35 }
+  };
+
+  const MATERIAL_DEFS = {
+    wood:  { density: 0.0011, hp: 105, restitution: 0.16, friction: 0.58, score: 500 },
+    ice:   { density: 0.0008, hp: 62,  restitution: 0.12, friction: 0.35, score: 450 },
+    stone: { density: 0.0020, hp: 235, restitution: 0.12, friction: 0.70, score: 900 },
+    tnt:   { density: 0.0012, hp: 38,  restitution: 0.18, friction: 0.60, score: 1200 }
+  };
+
+  const BIOMES = {
+    dawn: {
+      sky: ['#1e3c72', '#4a7ab5', '#f6b87e', '#ffe4b5'],
+      sunColor: '#fff5cc', sunX: 0.74, sunY: 0.25,
+      hillFar: '#3d5a73', hillMid: '#2d6a4f', hillNear: '#1b4332',
+      groundTop: '#52b788', groundSoil: '#4a3525',
+      ambient: 'pollen', banner: 'linear-gradient(90deg, #4ade80, #fbbf24)'
+    },
+    sunset: {
+      sky: ['#1a1033', '#6b1d45', '#d9534f', '#f7a541'],
+      sunColor: '#ffd166', sunX: 0.68, sunY: 0.36,
+      hillFar: '#4a1c40', hillMid: '#3a1728', hillNear: '#26111c',
+      groundTop: '#9c6644', groundSoil: '#3d251e',
+      ambient: 'embers', banner: 'linear-gradient(90deg, #f97316, #ef4444)'
+    },
+    aurora: {
+      sky: ['#050b1e', '#0d1f42', '#133a5c', '#1e526b'],
+      sunColor: '#c7f9ff', sunX: 0.25, sunY: 0.22,
+      hillFar: '#162d47', hillMid: '#1f4060', hillNear: '#274d6e',
+      groundTop: '#d8f3ff', groundSoil: '#2c3e55',
+      ambient: 'snow', aurora: true, banner: 'linear-gradient(90deg, #38bdf8, #34d399)'
+    },
+    storm: {
+      sky: ['#0b0f19', '#1a2234', '#2b364d', '#3e4c63'],
+      sunColor: '#94a3b8', sunX: 0.8, sunY: 0.2,
+      hillFar: '#1e2536', hillMid: '#151b29', hillNear: '#0e131e',
+      groundTop: '#475569', groundSoil: '#1e2430',
+      ambient: 'rain', lightning: true, banner: 'linear-gradient(90deg, #6366f1, #94a3b8)'
+    },
+    celestial: {
+      sky: ['#140b2d', '#3b1d6e', '#9b4d96', '#f7b267'],
+      sunColor: '#fff0a5', sunX: 0.52, sunY: 0.24,
+      hillFar: '#3d2463', hillMid: '#2f1c4d', hillNear: '#201338',
+      groundTop: '#d4af37', groundSoil: '#3a294d',
+      ambient: 'pollen', aurora: true, banner: 'linear-gradient(90deg, #facc15, #c084fc)'
+    }
+  };
+
+  // Helper to stack blocks cleanly from GROUND_Y upward (y is center coordinate)
+  function buildLevels() {
+    const G = GROUND_Y;
+    return [
+      {
+        id: 1, name: '晨曦翡翠谷', biome: 'dawn',
+        desc: '经典木石哨塔与火药桶，熟悉抛物线与怒红冲击波的绝佳起点。',
+        stars: [14000, 24000, 34000],
+        birds: ['red', 'yellow', 'red', 'black'],
+        build: (addBox, addPig) => {
+          const bx = 1320;
+          // Left tower
+          addBox(bx - 70, G - 55, 22, 110, 'wood');
+          addBox(bx + 70, G - 55, 22, 110, 'wood');
+          addBox(bx, G - 121, 175, 22, 'wood');
+          addPig(bx, G - 22, 22, 'normal');
+          // Second floor
+          addBox(bx - 52, G - 182, 20, 100, 'ice');
+          addBox(bx + 52, G - 182, 20, 100, 'ice');
+          addBox(bx, G - 243, 140, 22, 'wood');
+          addPig(bx, G - 154, 21, 'normal');
+          // Right TNT bunker
+          const rx = 1540;
+          addBox(rx - 55, G - 50, 22, 100, 'wood');
+          addBox(rx + 55, G - 50, 22, 100, 'wood');
+          addBox(rx, G - 111, 145, 22, 'stone');
+          addBox(rx, G - 25, 48, 48, 'tnt');
+          addPig(rx, G - 144, 22, 'helmet');
+        }
+      },
+      {
+        id: 2, name: '熔岩日落堡垒', biome: 'sunset',
+        desc: '双层木质纵深掩体，善用疾风 Chuck 的超音速冲刺横扫防线！',
+        stars: [20000, 32000, 44000],
+        birds: ['yellow', 'yellow', 'black', 'red'],
+        build: (addBox, addPig) => {
+          const x1 = 1220, x2 = 1470, x3 = 1690;
+          // Front wood barricade
+          addBox(x1, G - 60, 24, 120, 'wood');
+          addBox(x1 + 36, G - 60, 24, 120, 'wood');
+          addBox(x1 + 18, G - 131, 76, 22, 'wood');
+          // Central fortress
+          addBox(x2 - 80, G - 60, 24, 120, 'wood');
+          addBox(x2, G - 60, 24, 120, 'wood');
+          addBox(x2 + 80, G - 60, 24, 120, 'wood');
+          addBox(x2 - 40, G - 131, 106, 22, 'wood');
+          addBox(x2 + 40, G - 131, 106, 22, 'wood');
+          addPig(x2 - 40, G - 22, 22, 'normal');
+          addPig(x2 + 40, G - 22, 22, 'normal');
+          // Upper central
+          addBox(x2 - 55, G - 192, 20, 100, 'wood');
+          addBox(x2 + 55, G - 192, 20, 100, 'wood');
+          addBox(x2, G - 253, 145, 22, 'stone');
+          addBox(x2, G - 166, 46, 46, 'tnt');
+          addPig(x2, G - 287, 23, 'helmet');
+          // Rear tower
+          addBox(x3 - 45, G - 55, 22, 110, 'stone');
+          addBox(x3 + 45, G - 55, 22, 110, 'stone');
+          addBox(x3, G - 121, 122, 22, 'wood');
+          addPig(x3, G - 22, 22, 'helmet');
+        }
+      },
+      {
+        id: 3, name: '极光霜雪圣殿', biome: 'aurora',
+        desc: '晶莹剔透的冰晶殿堂，派出分身 Blues 三连分裂粉碎整片冰墙！',
+        stars: [22000, 35000, 48000],
+        birds: ['blue', 'blue', 'yellow', 'black'],
+        build: (addBox, addPig) => {
+          const cx = 1430;
+          // Three crystalline arches
+          [-180, 0, 180].forEach((dx, idx) => {
+            const x = cx + dx;
+            addBox(x - 56, G - 60, 20, 120, 'ice');
+            addBox(x + 56, G - 60, 20, 120, 'ice');
+            addBox(x, G - 131, 144, 22, 'ice');
+            addPig(x, G - 22, 22, idx === 1 ? 'helmet' : 'normal');
+          });
+          // Second tier crystal gallery
+          addBox(cx - 110, G - 197, 20, 110, 'ice');
+          addBox(cx, G - 197, 20, 110, 'ice');
+          addBox(cx + 110, G - 197, 20, 110, 'ice');
+          addBox(cx - 55, G - 263, 130, 22, 'ice');
+          addBox(cx + 55, G - 263, 130, 22, 'ice');
+          addBox(cx - 55, G - 166, 46, 46, 'tnt');
+          addPig(cx + 55, G - 164, 22, 'normal');
+          // Spire
+          addBox(cx - 42, G - 324, 18, 100, 'wood');
+          addBox(cx + 42, G - 324, 18, 100, 'wood');
+          addBox(cx, G - 385, 116, 22, 'ice');
+          addPig(cx, G - 296, 22, 'helmet');
+        }
+      },
+      {
+        id: 4, name: '雷暴黑曜石要塞', biome: 'storm',
+        desc: '重装岩石壁垒与双炸药库，利用爆炎 Bomb 撕裂钢铁般的防线。',
+        stars: [26000, 40000, 54000],
+        birds: ['black', 'black', 'yellow', 'blue', 'red'],
+        build: (addBox, addPig) => {
+          const lx = 1280, rx = 1600;
+          // Left stone bastion
+          addBox(lx - 65, G - 65, 28, 130, 'stone');
+          addBox(lx + 65, G - 65, 28, 130, 'stone');
+          addBox(lx, G - 144, 168, 28, 'stone');
+          addPig(lx, G - 24, 24, 'helmet');
+          addBox(lx - 45, G - 208, 22, 100, 'wood');
+          addBox(lx + 45, G - 208, 22, 100, 'wood');
+          addBox(lx, G - 269, 126, 22, 'stone');
+          addBox(lx, G - 182, 46, 46, 'tnt');
+          // Bridge & center pit
+          addBox(1440, G - 25, 48, 48, 'tnt');
+          addPig(1440, G - 71, 22, 'normal');
+          // Right stone bastion
+          addBox(rx - 68, G - 65, 28, 130, 'stone');
+          addBox(rx + 68, G - 65, 28, 130, 'stone');
+          addBox(rx, G - 144, 174, 28, 'stone');
+          addPig(rx, G - 24, 24, 'helmet');
+          addBox(rx - 48, G - 208, 22, 100, 'ice');
+          addBox(rx + 48, G - 208, 22, 100, 'ice');
+          addBox(rx, G - 269, 130, 22, 'stone');
+          addPig(rx, G - 180, 22, 'helmet');
+        }
+      },
+      {
+        id: 5, name: '黄金天穹神殿', biome: 'celestial',
+        desc: '终极决战！猪王坐镇三层黄金神殿，全员集结发起总攻！',
+        stars: [34000, 50000, 68000],
+        birds: ['blue', 'yellow', 'black', 'black', 'red'],
+        build: (addBox, addPig) => {
+          const cx = 1480;
+          // Ground floor 3 chambers
+          addBox(cx - 210, G - 65, 26, 130, 'stone');
+          addBox(cx - 80,  G - 65, 26, 130, 'stone');
+          addBox(cx + 80,  G - 65, 26, 130, 'stone');
+          addBox(cx + 210, G - 65, 26, 130, 'stone');
+          addBox(cx - 145, G - 143, 160, 26, 'stone');
+          addBox(cx,       G - 143, 186, 26, 'stone');
+          addBox(cx + 145, G - 143, 160, 26, 'stone');
+
+          addBox(cx - 145, G - 25, 48, 48, 'tnt');
+          addPig(cx,       G - 32, 32, 'king'); // King Pig!
+          addBox(cx + 145, G - 25, 48, 48, 'tnt');
+
+          // Second floor
+          addBox(cx - 140, G - 211, 22, 110, 'wood');
+          addBox(cx - 45,  G - 211, 22, 110, 'ice');
+          addBox(cx + 45,  G - 211, 22, 110, 'ice');
+          addBox(cx + 140, G - 211, 22, 110, 'wood');
+          addBox(cx - 92,  G - 277, 128, 22, 'wood');
+          addBox(cx + 92,  G - 277, 128, 22, 'wood');
+          addPig(cx - 92,  G - 178, 22, 'helmet');
+          addPig(cx + 92,  G - 178, 22, 'helmet');
+          addPig(cx,       G - 178, 21, 'normal');
+
+          // Crown temple top
+          addBox(cx - 58, G - 338, 22, 100, 'stone');
+          addBox(cx + 58, G - 338, 22, 100, 'stone');
+          addBox(cx,      G - 399, 152, 24, 'stone');
+          addBox(cx,      G - 312, 46, 46, 'tnt');
+          addPig(cx,      G - 434, 23, 'helmet');
+        }
+      }
+    ];
+  }
+
+  const LEVELS = buildLevels();
+
+  /* =====================================================================
+     3. 2D RIGID BODY PHYSICS ENGINE (SAT OBB + Circle, 2-Point Manifolds)
+     ===================================================================== */
+  let nextBodyId = 1;
+  class Body {
+    constructor(opts) {
+      this.id = nextBodyId++;
+      this.shape = opts.shape; // 'box' | 'circle'
+      this.kind = opts.kind;   // 'block' | 'pig' | 'bird'
+      this.material = opts.material || 'wood';
+      this.subType = opts.subType || 'normal';
+      this.x = opts.x;
+      this.y = opts.y;
+      this.vx = opts.vx || 0;
+      this.vy = opts.vy || 0;
+      this.angle = opts.angle || 0;
+      this.omega = opts.omega || 0;
+      this.w = opts.w || 0;
+      this.h = opts.h || 0;
+      this.r = opts.r || 20;
+      this.isStatic = !!opts.isStatic;
+
+      if (this.isStatic) {
+        this.mass = 0; this.invMass = 0;
+        this.inertia = 0; this.invInertia = 0;
+      } else if (this.shape === 'box') {
+        const def = MATERIAL_DEFS[this.material] || MATERIAL_DEFS.wood;
+        this.mass = Math.max(0.8, this.w * this.h * def.density);
+        this.invMass = 1 / this.mass;
+        this.inertia = (this.mass * (this.w * this.w + this.h * this.h)) / 12;
+        this.invInertia = 1 / this.inertia;
+      } else {
+        this.mass = opts.mass || 1.6;
+        this.invMass = 1 / this.mass;
+        this.inertia = 0.5 * this.mass * this.r * this.r;
+        this.invInertia = 1 / this.inertia;
+      }
+
+      this.restitution = opts.restitution ?? 0.16;
+      this.friction = opts.friction ?? 0.55;
+      this.maxHp = opts.hp || 100;
+      this.hp = this.maxHp;
+      this.dead = false;
+      this.sleeping = false;
+      this.sleepTimer = 0;
+      this.abilityUsed = false;
+      this.launched = false;
+      this.blinkTimer = Math.random() * 4 + 1;
+      this.hitFlash = 0;
+      this.trail = [];
+    }
+
+    getBoxVerts() {
+      const c = Math.cos(this.angle), s = Math.sin(this.angle);
+      const hw = this.w * 0.5, hh = this.h * 0.5;
+      const ux = c * hw, uy = s * hw;
+      const vx = -s * hh, vy = c * hh;
+      return [
+        { x: this.x - ux - vx, y: this.y - uy - vy },
+        { x: this.x + ux - vx, y: this.y + uy - vy },
+        { x: this.x + ux + vx, y: this.y + uy + vy },
+        { x: this.x - ux + vx, y: this.y - uy + vy }
+      ];
+    }
+  }
+
+  // Geometry helpers for SAT 2-point contact manifold
+  function dot(ax, ay, bx, by) { return ax * bx + ay * by; }
+
+  function projectVerts(verts, nx, ny) {
+    let min = Infinity, max = -Infinity;
+    for (let i = 0; i < 4; i++) {
+      const p = verts[i].x * nx + verts[i].y * ny;
+      if (p < min) min = p;
+      if (p > max) max = p;
+    }
+    return { min, max };
+  }
+
+  function clipSegment(p1, p2, nx, ny, offset) {
+    const out = [];
+    const d1 = p1.x * nx + p1.y * ny - offset;
+    const d2 = p2.x * nx + p2.y * ny - offset;
+    if (d1 >= 0) out.push(p1);
+    if (d2 >= 0) out.push(p2);
+    if (d1 * d2 < 0) {
+      const t = d1 / (d1 - d2);
+      out.push({ x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) });
+    }
+    return out;
+  }
+
+  function findBestFace(verts, nx, ny) {
+    // Edge normals of CCW/CW box verts (0-1 top, 1-2 right, 2-3 bottom, 3-0 left)
+    let bestIdx = 0, bestDot = -Infinity;
+    for (let i = 0; i < 4; i++) {
+      const a = verts[i], b = verts[(i + 1) % 4];
+      const ex = b.x - a.x, ey = b.y - a.y;
+      const len = Math.hypot(ex, ey) || 1;
+      // Outward normal for clockwise screen-space vertices (y-down): (ey, -ex)
+      const fnx = ey / len, fny = -ex / len;
+      const d = fnx * nx + fny * ny;
+      if (d > bestDot) { bestDot = d; bestIdx = i; }
+    }
+    return [verts[bestIdx], verts[(bestIdx + 1) % 4]];
+  }
+
+  function collideBoxBox(A, B) {
+    const vA = A.getBoxVerts();
+    const vB = B.getBoxVerts();
+    const cA = Math.cos(A.angle), sA = Math.sin(A.angle);
+    const cB = Math.cos(B.angle), sB = Math.sin(B.angle);
+    const axes = [
+      { x: cA, y: sA, owner: 0 },
+      { x: -sA, y: cA, owner: 0 },
+      { x: cB, y: sB, owner: 1 },
+      { x: -sB, y: cB, owner: 1 }
+    ];
+
+    let minOverlap = Infinity;
+    let bestAxis = null;
+    for (let i = 0; i < 4; i++) {
+      const ax = axes[i];
+      const pA = projectVerts(vA, ax.x, ax.y);
+      const pB = projectVerts(vB, ax.x, ax.y);
+      const overlap = Math.min(pA.max, pB.max) - Math.max(pA.min, pB.min);
+      if (overlap <= 0) return null;
+      if (overlap < minOverlap) {
+        minOverlap = overlap;
+        bestAxis = ax;
+      }
+    }
+
+    let nx = bestAxis.x, ny = bestAxis.y;
+    if ((B.x - A.x) * nx + (B.y - A.y) * ny < 0) { nx = -nx; ny = -ny; }
+
+    // Build 2-point contact manifold via edge clipping
+    const refIsA = bestAxis.owner === 0;
+    const refFace = refIsA ? findBestFace(vA, nx, ny) : findBestFace(vB, -nx, -ny);
+    const incFace = refIsA ? findBestFace(vB, -nx, -ny) : findBestFace(vA, nx, ny);
+
+    const rx = refFace[1].x - refFace[0].x;
+    const ry = refFace[1].y - refFace[0].y;
+    const rLen = Math.hypot(rx, ry) || 1;
+    const tx = rx / rLen, ty = ry / rLen;
+
+    let cp = clipSegment(incFace[0], incFace[1], tx, ty, dot(tx, ty, refFace[0].x, refFace[0].y));
+    if (cp.length < 2) return null;
+    cp = clipSegment(cp[0], cp[1], -tx, -ty, -dot(tx, ty, refFace[1].x, refFace[1].y));
+    if (cp.length === 0) return null;
+
+    // Outward normal of reference face
+    const rnx = refIsA ? nx : -nx;
+    const rny = refIsA ? ny : -ny;
+    const refOff = dot(rnx, rny, refFace[0].x, refFace[0].y);
+
+    const contacts = [];
+    for (let i = 0; i < cp.length; i++) {
+      const pen = refOff - dot(rnx, rny, cp[i].x, cp[i].y);
+      if (pen >= -0.5) {
+        contacts.push({ x: cp[i].x, y: cp[i].y, pen: Math.max(0.01, pen) });
+      }
+    }
+    if (!contacts.length) {
+      contacts.push({ x: (A.x + B.x) * 0.5, y: (A.y + B.y) * 0.5, pen: minOverlap });
+    }
+    return { nx, ny, contacts };
+  }
+
+  function collideCircleCircle(A, B) {
+    const dx = B.x - A.x, dy = B.y - A.y;
+    const distSq = dx * dx + dy * dy;
+    const rSum = A.r + B.r;
+    if (distSq >= rSum * rSum) return null;
+    const dist = Math.sqrt(distSq) || 0.0001;
+    const nx = dx / dist, ny = dy / dist;
+    const pen = rSum - dist;
+    return { nx, ny, contacts: [{ x: A.x + nx * (A.r - pen * 0.5), y: A.y + ny * (A.r - pen * 0.5), pen }] };
+  }
+
+  function collideCircleBox(C, B) {
+    const cos = Math.cos(-B.angle), sin = Math.sin(-B.angle);
+    const dx = C.x - B.x, dy = C.y - B.y;
+    const lx = dx * cos - dy * sin;
+    const ly = dx * sin + dy * cos;
+    const hw = B.w * 0.5, hh = B.h * 0.5;
+    const cx = Math.max(-hw, Math.min(hw, lx));
+    const cy = Math.max(-hh, Math.min(hh, ly));
+    const diffX = lx - cx, diffY = ly - cy;
+    const distSq = diffX * diffX + diffY * diffY;
+    if (distSq >= C.r * C.r) return null;
+
+    let lnx, lny, pen;
+    if (distSq > 0.0001) {
+      const dist = Math.sqrt(distSq);
+      lnx = -diffX / dist; lny = -diffY / dist;
+      pen = C.r - dist;
+    } else {
+      const px = hw - Math.abs(lx), py = hh - Math.abs(ly);
+      if (px < py) { lnx = lx > 0 ? -1 : 1; lny = 0; pen = px + C.r; }
+      else { lnx = 0; lny = ly > 0 ? -1 : 1; pen = py + C.r; }
+    }
+    const wCos = Math.cos(B.angle), wSin = Math.sin(B.angle);
+    const nx = lnx * wCos - lny * wSin;
+    const ny = lnx * wSin + lny * wCos;
+    const wx = B.x + cx * wCos - cy * wSin;
+    const wy = B.y + cx * wSin + cy * wCos;
+    return { nx, ny, contacts: [{ x: wx, y: wy, pen }] };
+  }
+
+  /* =====================================================================
+     4. VFX SYSTEMS (Particles, Shockwaves, Floating Text, Debris, Afterimages)
+     ===================================================================== */
+  class VFXSystem {
+    constructor() {
+      this.particles = [];
+      this.shockwaves = [];
+      this.floats = [];
+      this.afterimages = [];
+      this.ambient = [];
+      this.flashAlpha = 0;
+      this.lightningAlpha = 0;
+      this.initAmbient('pollen');
+    }
+
+    initAmbient(type) {
+      this.ambient = [];
+      this.ambientType = type;
+      const count = type === 'rain' ? 95 : type === 'snow' ? 75 : 42;
+      for (let i = 0; i < count; i++) {
+        this.ambient.push({
+          x: Math.random() * WORLD_W,
+          y: Math.random() * GROUND_Y,
+          vx: type === 'rain' ? -120 : (Math.random() - 0.5) * 26,
+          vy: type === 'rain' ? 680 : type === 'snow' ? 40 + Math.random() * 45 : type === 'embers' ? -(20 + Math.random() * 40) : (Math.random() - 0.5) * 14,
+          size: type === 'rain' ? 14 : Math.random() * 3.5 + 1.5,
+          alpha: Math.random() * 0.65 + 0.25,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    spawnDebris(x, y, material, count = 12, power = 260) {
+      const palettes = {
+        wood:  ['#d49b54', '#a66b2d', '#7c4a1a', '#e8be82'],
+        ice:   ['#b3ecff', '#e0f7ff', '#67d8ff', '#ffffff'],
+        stone: ['#94a3b8', '#64748b', '#cbd5e1', '#475569'],
+        tnt:   ['#ff5252', '#ffab00', '#ffd54f', '#37474f'],
+        pig:   ['#86efac', '#4ade80', '#22c55e', '#ffffff'],
+        red:   ['#ef4444', '#b91c1c', '#fca5a5'],
+        yellow:['#fde047', '#eab308', '#fef08a'],
+        black: ['#334155', '#f97316', '#facc15'],
+        blue:  ['#38bdf8', '#0284c7', '#bae6fd']
+      };
+      const cols = palettes[material] || palettes.wood;
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = (0.35 + Math.random() * 0.9) * power;
+        this.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 90,
+          size: material === 'pig' ? (4 + Math.random() * 8) : (4 + Math.random() * 9),
+          w: material === 'wood' ? (8 + Math.random() * 14) : 0,
+          h: material === 'wood' ? (3 + Math.random() * 5) : 0,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 14,
+          color: cols[i % cols.length],
+          life: 0.55 + Math.random() * 0.55,
+          maxLife: 1.1,
+          gravity: material === 'pig' ? -40 : 620,
+          kind: material === 'pig' ? 'puff' : material === 'ice' ? 'shard' : 'chunk'
+        });
+      }
+    }
+
+    spawnExplosion(x, y, radius = 190) {
+      this.flashAlpha = 0.45;
+      this.shockwaves.push({ x, y, r: 16, maxR: radius * 1.45, color: '#ffab40', width: 12, life: 0.42, maxLife: 0.42 });
+      this.shockwaves.push({ x, y, r: 8,  maxR: radius * 1.05, color: '#ffffff', width: 6,  life: 0.28, maxLife: 0.28 });
+      // Fireball & smoke
+      for (let i = 0; i < 34; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 80 + Math.random() * 440;
+        const isFire = i < 20;
+        this.particles.push({
+          x: x + (Math.random() - 0.5) * 20,
+          y: y + (Math.random() - 0.5) * 20,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s - 80,
+          size: isFire ? (12 + Math.random() * 18) : (16 + Math.random() * 24),
+          color: isFire ? (i % 2 ? '#ff6d00' : '#ffea00') : '#334155',
+          life: isFire ? (0.35 + Math.random() * 0.35) : (0.7 + Math.random() * 0.65),
+          maxLife: 1.3,
+          gravity: isFire ? -120 : -65,
+          kind: isFire ? 'glow' : 'puff'
+        });
+      }
+      // Sparks
+      for (let i = 0; i < 24; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 220 + Math.random() * 520;
+        this.particles.push({
+          x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 100,
+          size: 3.5, color: '#fff59d', life: 0.45 + Math.random() * 0.4, maxLife: 0.85,
+          gravity: 540, kind: 'spark'
+        });
+      }
+    }
+
+    spawnShockwave(x, y, maxR, color = '#38e8ff') {
+      this.shockwaves.push({ x, y, r: 10, maxR, color, width: 8, life: 0.36, maxLife: 0.36 });
+    }
+
+    spawnFloat(x, y, text, color = '#ffd54f', size = 24) {
+      this.floats.push({ x, y, vy: -78, text, color, size, life: 1.05, maxLife: 1.05 });
+    }
+
+    spawnAfterimage(x, y, r, color) {
+      this.afterimages.push({ x, y, r, color, life: 0.25, maxLife: 0.25 });
+    }
+
+    update(dt, biome) {
+      if (this.flashAlpha > 0) this.flashAlpha = Math.max(0, this.flashAlpha - dt * 1.9);
+      if (biome.lightning) {
+        if (this.lightningAlpha > 0) this.lightningAlpha = Math.max(0, this.lightningAlpha - dt * 2.5);
+        else if (Math.random() < dt * 0.14) this.lightningAlpha = 0.38;
+      } else {
+        this.lightningAlpha = 0;
+      }
+
+      for (let i = this.ambient.length - 1; i >= 0; i--) {
+        const a = this.ambient[i];
+        a.phase += dt * 1.8;
+        a.x += (a.vx + (this.ambientType === 'snow' ? Math.sin(a.phase) * 20 : 0)) * dt;
+        a.y += a.vy * dt;
+        if (a.y > GROUND_Y) { a.y = -10; a.x = Math.random() * WORLD_W; }
+        if (a.y < -20) { a.y = GROUND_Y - 5; a.x = Math.random() * WORLD_W; }
+        if (a.x < 0) a.x += WORLD_W;
+        if (a.x > WORLD_W) a.x -= WORLD_W;
+      }
+
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const p = this.particles[i];
+        p.life -= dt;
+        if (p.life <= 0) { this.particles.splice(i, 1); continue; }
+        p.vy += p.gravity * dt;
+        p.vx *= 0.985;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.rot !== undefined) p.rot += (p.vrot || 0) * dt;
+        if (p.y > GROUND_Y - 3 && p.gravity > 0) {
+          p.y = GROUND_Y - 3;
+          p.vy *= -0.35;
+          p.vx *= 0.72;
+        }
+      }
+
+      for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+        const s = this.shockwaves[i];
+        s.life -= dt;
+        if (s.life <= 0) { this.shockwaves.splice(i, 1); continue; }
+        const prog = 1 - s.life / s.maxLife;
+        s.r = s.maxR * (1 - Math.pow(1 - prog, 3));
+      }
+
+      for (let i = this.floats.length - 1; i >= 0; i--) {
+        const f = this.floats[i];
+        f.life -= dt;
+        if (f.life <= 0) { this.floats.splice(i, 1); continue; }
+        f.y += f.vy * dt;
+        f.vy *= 0.94;
+      }
+
+      for (let i = this.afterimages.length - 1; i >= 0; i--) {
+        const a = this.afterimages[i];
+        a.life -= dt;
+        if (a.life <= 0) this.afterimages.splice(i, 1);
+      }
+    }
+
+    drawAmbient(ctx) {
+      ctx.save();
+      for (const a of this.ambient) {
+        ctx.globalAlpha = a.alpha;
+        if (this.ambientType === 'rain') {
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(a.x - 4, a.y + a.size);
+          ctx.stroke();
+        } else if (this.ambientType === 'embers') {
+          ctx.fillStyle = '#ff9800';
+          ctx.shadowColor = '#ff5722';
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (this.ambientType === 'snow') {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#fff59d';
+          ctx.shadowColor = '#ffd54f';
+          ctx.shadowBlur = 6;
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    drawWorldVFX(ctx) {
+      // Afterimages
+      for (const a of this.afterimages) {
+        ctx.save();
+        ctx.globalAlpha = (a.life / a.maxLife) * 0.45;
+        ctx.fillStyle = a.color;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r * (0.7 + 0.3 * (a.life / a.maxLife)), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Shockwaves
+      for (const s of this.shockwaves) {
+        const alpha = s.life / s.maxLife;
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.85;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.width * alpha;
+        ctx.shadowColor = s.color;
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Particles
+      for (const p of this.particles) {
+        const alpha = Math.min(1, p.life / (p.maxLife * 0.45));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(p.x, p.y);
+        if (p.kind === 'glow') {
+          ctx.globalCompositeOperation = 'lighter';
+          const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, p.size);
+          grad.addColorStop(0, '#fff');
+          grad.addColorStop(0.4, p.color);
+          grad.addColorStop(1, 'transparent');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.kind === 'puff') {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * (1.25 - alpha * 0.3), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.kind === 'spark') {
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-p.vx * 0.03, -p.vy * 0.03);
+          ctx.stroke();
+        } else if (p.kind === 'shard') {
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.moveTo(0, -p.size);
+          ctx.lineTo(p.size * 0.7, p.size * 0.6);
+          ctx.lineTo(-p.size * 0.6, p.size * 0.4);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          const w = p.w || p.size, h = p.h || p.size;
+          ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+        }
+        ctx.restore();
+      }
+
+      // Floating Score Popups
+      for (const f of this.floats) {
+        const alpha = Math.min(1, f.life / 0.35);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = `900 ${f.size}px 'PingFang SC', system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+        ctx.strokeText(f.text, f.x, f.y);
+        ctx.fillStyle = f.color;
+        ctx.fillText(f.text, f.x, f.y);
+        ctx.restore();
+      }
+    }
+  }
+
+  /* =====================================================================
+     5. MAIN GAME CONTROLLER, RENDERER & INPUT
+     ===================================================================== */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // Persistent progress
+  const STORAGE_KEY = 'angry_birds_apex_save_v1';
+  let saveData = { best: {}, stars: {} };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) saveData = JSON.parse(raw);
+  } catch (e) {}
+  function persistSave() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch (e) {}
+  }
+
+  const state = {
+    mode: 'menu', // 'menu' | 'playing' | 'won' | 'lost'
+    levelIdx: 0,
+    bodies: [],
+    birdQueue: [],
+    activeBird: null,
+    flyingBirds: [],
+    prevTrail: [],
+    score: 0,
+    displayScore: 0,
+    combo: 0,
+    comboTimer: 0,
+    graceTimer: 0,
+    hitStop: 0,
+    shake: 0,
+    settleTimer: 0,
+    cam: { x: 850, y: 380, zoom: 0.9, targetX: 850, targetY: 380, targetZoom: 0.9, introTimer: 0, manual: false },
+    drag: { active: false, mode: null, startX: 0, startY: 0, camStartX: 0 },
+    time: 0,
+    vfx: new VFXSystem(),
+    clouds: Array.from({ length: 11 }, (_, i) => ({
+      x: i * 240 + Math.random() * 120,
+      y: 70 + Math.random() * 180,
+      scale: 0.7 + Math.random() * 1.1,
+      speed: 8 + Math.random() * 14
+    })),
+    grass: Array.from({ length: 130 }, () => ({
+      x: Math.random() * WORLD_W,
+      h: 9 + Math.random() * 14,
+      phase: Math.random() * Math.PI * 2
+    }))
+  };
+
+  let W = window.innerWidth, H = window.innerHeight, DPR = Math.min(window.devicePixelRatio || 1, 2);
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function screenToWorld(sx, sy) {
+    return {
+      x: (sx - W * 0.5) / state.cam.zoom + state.cam.x,
+      y: (sy - H * 0.5) / state.cam.zoom + state.cam.y
+    };
+  }
+
+  /* ================= LEVEL LOADING ================= */
+  function loadLevel(idx, startPlaying = true) {
+    state.levelIdx = idx;
+    const lvl = LEVELS[idx];
+    state.bodies = [];
+    state.flyingBirds = [];
+    state.prevTrail = [];
+    state.birdQueue = [...lvl.birds];
+    state.activeBird = null;
+    state.score = 0;
+    state.displayScore = 0;
+    state.combo = 0;
+    state.comboTimer = 0;
+    state.graceTimer = 1.05; // Prevents spawn jitter damage
+    state.settleTimer = 0;
+    state.hitStop = 0;
+    state.shake = 0;
+    state.vfx = new VFXSystem();
+    state.vfx.initAmbient(BIOMES[lvl.biome].ambient);
+
+    const addBox = (x, y, w, h, material) => {
+      const def = MATERIAL_DEFS[material] || MATERIAL_DEFS.wood;
+      state.bodies.push(new Body({
+        shape: 'box', kind: 'block', material, x, y, w, h,
+        hp: def.hp, restitution: def.restitution, friction: def.friction
+      }));
+    };
+    const addPig = (x, y, r, subType = 'normal') => {
+      const hpMap = { normal: 46, helmet: 88, king: 135 };
+      state.bodies.push(new Body({
+        shape: 'circle', kind: 'pig', material: 'pig', subType, x, y, r,
+        mass: subType === 'king' ? 2.4 : 1.3,
+        hp: hpMap[subType] || 46, restitution: 0.25, friction: 0.5
+      }));
+    };
+
+    lvl.build(addBox, addPig);
+    loadNextBird();
+
+    // Cinematic intro camera pan from fortress -> slingshot
+    const fitZoom = Math.max(0.62, Math.min(1.02, W / 1420));
+    state.cam.x = 1440;
+    state.cam.y = GROUND_Y - 220;
+    state.cam.zoom = fitZoom;
+    state.cam.targetX = 1440;
+    state.cam.targetY = GROUND_Y - 220;
+    state.cam.targetZoom = fitZoom;
+    state.cam.introTimer = startPlaying ? 1.55 : 0;
+    state.cam.manual = false;
+
+    if (startPlaying) {
+      state.mode = 'playing';
+      showOverlay(null);
+      document.getElementById('hud').classList.add('visible');
+    }
+    updateHUD();
+  }
+
+  function loadNextBird() {
+    if (state.birdQueue.length === 0) {
+      state.activeBird = null;
+      updateHUD();
+      return;
+    }
+    const type = state.birdQueue.shift();
+    const def = BIRD_DEFS[type];
+    state.activeBird = new Body({
+      shape: 'circle', kind: 'bird', material: type, subType: type,
+      x: SLING_X, y: SLING_Y, r: def.r, mass: def.mass,
+      hp: 9999, restitution: 0.34, friction: 0.45
+    });
+    state.activeBird.launched = false;
+    updateHUD();
+  }
+
+  /* ================= DAMAGE, COMBOS & EXPLOSIONS ================= */
+  function addScore(pts, x, y, color = '#ffd54f') {
+    state.score += pts;
+    state.vfx.spawnFloat(x, y, `+${pts}`, color, pts >= 5000 ? 28 : 20);
+  }
+
+  function registerCombo() {
+    state.combo++;
+    state.comboTimer = 1.6;
+    if (state.combo >= 3) {
+      const el = document.getElementById('comboBanner');
+      const txt = document.getElementById('comboText');
+      txt.textContent = state.combo >= 6 ? `MEGA COMBO x${state.combo}!` : `COMBO x${state.combo}!`;
+      el.classList.add('show');
+    }
+  }
+
+  function damageBody(b, dmg) {
+    if (b.dead || b.kind === 'bird' || state.graceTimer > 0) return;
+    b.hp -= dmg;
+    b.hitFlash = 0.16;
+    if (b.hp <= 0) {
+      destroyBody(b);
+    }
+  }
+
+  function destroyBody(b) {
+    if (b.dead) return;
+    b.dead = true;
+    registerCombo();
+
+    if (b.material === 'tnt') {
+      triggerExplosion(b.x, b.y, 215, 195);
+      addScore(MATERIAL_DEFS.tnt.score, b.x, b.y - 16, '#ff6e40');
+    } else if (b.kind === 'pig') {
+      sfx.playPigPop(state.combo);
+      state.vfx.spawnDebris(b.x, b.y, 'pig', 18, 220);
+      const pts = b.subType === 'king' ? 10000 : b.subType === 'helmet' ? 6500 : 5000;
+      addScore(pts, b.x, b.y - 24, '#86efac');
+      state.shake = Math.max(state.shake, 7);
+    } else {
+      const def = MATERIAL_DEFS[b.material] || MATERIAL_DEFS.wood;
+      sfx.playImpact(b.material, 0.9);
+      state.vfx.spawnDebris(b.x, b.y, b.material, 14, 240);
+      addScore(def.score, b.x, b.y - 12, '#ffe082');
+    }
+  }
+
+  function triggerExplosion(cx, cy, radius, maxDmg) {
+    sfx.playExplosion();
+    state.vfx.spawnExplosion(cx, cy, radius);
+    state.shake = Math.max(state.shake, 18);
+    state.hitStop = Math.max(state.hitStop, 0.055);
+
+    for (const b of state.bodies) {
+      if (b.dead || b.isStatic) continue;
+      const dx = b.x - cx, dy = b.y - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist < radius && dist > 0.01) {
+        const falloff = 1 - dist / radius;
+        const nx = dx / dist, ny = dy / dist;
+        const impulse = falloff * 1150 * b.invMass;
+        b.vx += nx * impulse;
+        b.vy += (ny - 0.35) * impulse;
+        b.omega += (Math.random() - 0.5) * 8 * falloff;
+        b.sleeping = false;
+        if (b.material === 'tnt' && dist > 5) {
+          setTimeout(() => { if (!b.dead) destroyBody(b); }, 110);
+        } else {
+          damageBody(b, maxDmg * falloff * 1.15);
+        }
+      }
+    }
+  }
+
+  /* ================= BIRD MID-AIR SPECIAL ABILITIES ================= */
+  function activateBirdAbility() {
+    const bird = state.flyingBirds.find(b => !b.abilityUsed && !b.dead);
+    if (!bird) return;
+    bird.abilityUsed = true;
+    const type = bird.subType;
+    document.getElementById('abilityPrompt').classList.remove('active');
+
+    if (type === 'red') {
+      // Sonic shockwave
+      sfx.playAbility('red');
+      state.vfx.spawnShockwave(bird.x, bird.y, 185, '#ff5252');
+      state.shake = Math.max(state.shake, 10);
+      for (const b of state.bodies) {
+        if (b.dead || b.kind === 'bird') continue;
+        const dx = b.x - bird.x, dy = b.y - bird.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 195 && d > 1) {
+          const f = (1 - d / 195);
+          b.vx += (dx / d) * 680 * f;
+          b.vy += (dy / d - 0.25) * 680 * f;
+          b.sleeping = false;
+          damageBody(b, 72 * f);
+        }
+      }
+    } else if (type === 'yellow') {
+      // Hyper Dash
+      sfx.playAbility('yellow');
+      const spd = Math.hypot(bird.vx, bird.vy) || 1;
+      const boost = Math.max(1180, spd * 2.35);
+      bird.vx = (bird.vx / spd) * boost;
+      bird.vy = (bird.vy / spd) * boost * 0.65;
+      state.vfx.spawnShockwave(bird.x, bird.y, 110, '#ffd54f');
+      state.vfx.spawnDebris(bird.x, bird.y, 'yellow', 12, 260);
+      state.shake = Math.max(state.shake, 8);
+    } else if (type === 'black') {
+      // Fusion Detonation
+      triggerExplosion(bird.x, bird.y, 240, 260);
+      bird.dead = true;
+    } else if (type === 'blue') {
+      // Triple Split
+      sfx.playAbility('blue');
+      state.vfx.spawnShockwave(bird.x, bird.y, 95, '#38e8ff');
+      const ang = Math.atan2(bird.vy, bird.vx);
+      const spd = Math.hypot(bird.vx, bird.vy) * 1.12;
+      [-0.22, 0.22].forEach(offset => {
+        const clone = new Body({
+          shape: 'circle', kind: 'bird', material: 'blue', subType: 'blue',
+          x: bird.x, y: bird.y, r: BIRD_DEFS.blue.r, mass: BIRD_DEFS.blue.mass,
+          vx: Math.cos(ang + offset) * spd, vy: Math.sin(ang + offset) * spd,
+          hp: 9999, restitution: 0.34, friction: 0.45
+        });
+        clone.launched = true;
+        clone.abilityUsed = true;
+        state.bodies.push(clone);
+        state.flyingBirds.push(clone);
+      });
+    }
+  }
+
+  /* ================= PHYSICS STEP (Sub-stepped & Stable) ================= */
+  function stepPhysics(dt) {
+    const subSteps = 6;
+    const h = dt / subSteps;
+
+    for (let s = 0; s < subSteps; s++) {
+      // Integrate forces
+      for (const b of state.bodies) {
+        if (b.dead || b.isStatic) continue;
+        if (b.sleeping) continue;
+
+        b.vy += GRAVITY * h;
+        b.vx *= Math.pow(0.996, h * 60);
+        b.vy *= Math.pow(0.998, h * 60);
+        b.omega *= Math.pow(0.965, h * 60);
+
+        b.x += b.vx * h;
+        b.y += b.vy * h;
+        b.angle += b.omega * h;
+
+        // World bounds
+        if (b.x > WORLD_W + 200 || b.x < -200) b.dead = true;
+
+        // Ground collision
+        if (b.shape === 'circle') {
+          if (b.y + b.r > GROUND_Y) {
+            const pen = b.y + b.r - GROUND_Y;
+            b.y -= pen;
+            if (b.vy > 0) {
+              const impact = b.vy;
+              if (impact > 180 && b.kind !== 'bird') damageBody(b, (impact - 160) * 0.22);
+              if (b.kind === 'bird' && !b.abilityUsed && b.subType === 'black' && impact > 240) {
+                setTimeout(() => { if (!b.dead) { b.abilityUsed = true; triggerExplosion(b.x, b.y, 230, 240); b.dead = true; } }, 450);
+              }
+              b.vy = -b.vy * (impact > 65 ? b.restitution : 0);
+              b.vx *= 0.86;
+              b.omega = b.vx / b.r;
+            }
+          }
+        } else {
+          const verts = b.getBoxVerts();
+          let maxPen = 0;
+          const contacts = [];
+          for (const v of verts) {
+            if (v.y > GROUND_Y) {
+              const pen = v.y - GROUND_Y;
+              if (pen > maxPen) maxPen = pen;
+              contacts.push({ x: v.x, y: GROUND_Y, pen });
+            }
+          }
+          if (contacts.length) {
+            b.y -= maxPen * 0.85;
+            for (const c of contacts) {
+              const rx = c.x - b.x, ry = c.y - b.y;
+              const vpx = b.vx - b.omega * ry;
+              const vpy = b.vy + b.omega * rx;
+              if (vpy > 0) {
+                const rn = rx; // cross(r, (0,1)) = rx
+                const k = b.invMass + rn * rn * b.invInertia;
+                const e = vpy > 55 ? b.restitution : 0;
+                const jn = -(1 + e) * vpy / (k * contacts.length);
+                b.vy += jn * b.invMass;
+                b.omega += rx * jn * b.invInertia;
+
+                // Ground friction
+                const kt = b.invMass + ry * ry * b.invInertia;
+                let jt = -vpx / (kt * contacts.length);
+                const maxF = Math.abs(jn) * b.friction;
+                jt = Math.max(-maxF, Math.min(maxF, jt));
+                b.vx += jt * b.invMass;
+                b.omega -= ry * jt * b.invInertia;
+
+                if (vpy > 240) damageBody(b, (vpy - 210) * 0.16);
+              }
+            }
+          }
+        }
+      }
+
+      // Pairwise Rigid Body Collisions
+      const n = state.bodies.length;
+      for (let i = 0; i < n; i++) {
+        const A = state.bodies[i];
+        if (A.dead) continue;
+        for (let j = i + 1; j < n; j++) {
+          const B = state.bodies[j];
+          if (B.dead) continue;
+          if (A.sleeping && B.sleeping) continue;
+
+          // Quick AABB broadphase
+          const rA = A.shape === 'circle' ? A.r : Math.hypot(A.w, A.h) * 0.5;
+          const rB = B.shape === 'circle' ? B.r : Math.hypot(B.w, B.h) * 0.5;
+          if (Math.abs(A.x - B.x) > rA + rB + 2 || Math.abs(A.y - B.y) > rA + rB + 2) continue;
+
+          let man = null;
+          let swapped = false;
+          if (A.shape === 'box' && B.shape === 'box') {
+            man = collideBoxBox(A, B);
+          } else if (A.shape === 'circle' && B.shape === 'circle') {
+            man = collideCircleCircle(A, B);
+          } else if (A.shape === 'circle' && B.shape === 'box') {
+            man = collideCircleBox(A, B);
+          } else {
+            man = collideCircleBox(B, A);
+            swapped = true;
+          }
+
+          if (!man) continue;
+          const bodyA = swapped ? B : A;
+          const bodyB = swapped ? A : B;
+          const { nx, ny, contacts } = man;
+
+          // Positional correction (slop prevents jitter)
+          const invSum = bodyA.invMass + bodyB.invMass;
+          if (invSum === 0) continue;
+          let avgPen = 0;
+          for (const c of contacts) avgPen = Math.max(avgPen, c.pen);
+          const corr = Math.max(avgPen - 0.35, 0) / invSum * 0.42;
+          bodyA.x -= nx * corr * bodyA.invMass;
+          bodyA.y -= ny * corr * bodyA.invMass;
+          bodyB.x += nx * corr * bodyB.invMass;
+          bodyB.y += ny * corr * bodyB.invMass;
+
+          // Wake up on significant collision
+          const relSpd = Math.hypot(bodyB.vx - bodyA.vx, bodyB.vy - bodyA.vy);
+          if (relSpd > 22) { bodyA.sleeping = false; bodyB.sleeping = false; }
+
+          const e = relSpd > 55 ? Math.min(bodyA.restitution, bodyB.restitution) : 0;
+          const mu = Math.sqrt(bodyA.friction * bodyB.friction);
+          let maxImpact = 0;
+
+          for (const c of contacts) {
+            const rAx = c.x - bodyA.x, rAy = c.y - bodyA.y;
+            const rBx = c.x - bodyB.x, rBy = c.y - bodyB.y;
+            const vAx = bodyA.vx - bodyA.omega * rAy, vAy = bodyA.vy + bodyA.omega * rAx;
+            const vBx = bodyB.vx - bodyB.omega * rBy, vBy = bodyB.vy + bodyB.omega * rBx;
+            const rvx = vBx - vAx, rvy = vBy - vAy;
+            const vn = rvx * nx + rvy * ny;
+            if (vn > 0) continue;
+
+            const rAxN = rAx * ny - rAy * nx;
+            const rBxN = rBx * ny - rBy * nx;
+            const kN = invSum + rAxN * rAxN * bodyA.invInertia + rBxN * rBxN * bodyB.invInertia;
+            const jn = -(1 + e) * vn / (kN * contacts.length);
+
+            const impX = jn * nx, impY = jn * ny;
+            bodyA.vx -= impX * bodyA.invMass;
+            bodyA.vy -= impY * bodyA.invMass;
+            bodyA.omega -= rAxN * jn * bodyA.invInertia;
+            bodyB.vx += impX * bodyB.invMass;
+            bodyB.vy += impY * bodyB.invMass;
+            bodyB.omega += rBxN * jn * bodyB.invInertia;
+
+            // Friction tangent impulse
+            const tx = -ny, ty = nx;
+            const vt = rvx * tx + rvy * ty;
+            const rAxT = rAx * ty - rAy * tx;
+            const rBxT = rBx * ty - rBy * tx;
+            const kT = invSum + rAxT * rAxT * bodyA.invInertia + rBxT * rBxT * bodyB.invInertia;
+            let jt = -vt / (kT * contacts.length);
+            const maxF = jn * mu;
+            jt = Math.max(-maxF, Math.min(maxF, jt));
+
+            bodyA.vx -= jt * tx * bodyA.invMass;
+            bodyA.vy -= jt * ty * bodyA.invMass;
+            bodyA.omega -= rAxT * jt * bodyA.invInertia;
+            bodyB.vx += jt * tx * bodyB.invMass;
+            bodyB.vy += jt * ty * bodyB.invMass;
+            bodyB.omega += rBxT * jt * bodyB.invInertia;
+
+            maxImpact = Math.max(maxImpact, -vn);
+          }
+
+          // Impact Damage & Material Multipliers
+          if (maxImpact > 110 && state.graceTimer <= 0) {
+            const baseDmg = (maxImpact - 95) * 0.26;
+            const mult = (attacker, victim) => {
+              if (attacker.kind === 'bird') {
+                if (attacker.subType === 'yellow' && victim.material === 'wood') return 2.6;
+                if (attacker.subType === 'blue' && victim.material === 'ice') return 2.9;
+                if (attacker.subType === 'black' && victim.material === 'stone') return 2.2;
+                return 1.35;
+              }
+              return Math.min(1.6, attacker.mass / 1.5);
+            };
+            damageBody(bodyA, baseDmg * mult(bodyB, bodyA));
+            damageBody(bodyB, baseDmg * mult(bodyA, bodyB));
+
+            if (maxImpact > 190) {
+              sfx.playImpact(bodyB.kind === 'bird' ? bodyA.material : bodyB.material, maxImpact / 650);
+              if (maxImpact > 340) {
+                state.shake = Math.max(state.shake, Math.min(10, maxImpact / 65));
+                if (bodyA.kind === 'bird' || bodyB.kind === 'bird') {
+                  state.hitStop = Math.max(state.hitStop, 0.025);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Sleep check & cleanup
+    for (let i = state.bodies.length - 1; i >= 0; i--) {
+      const b = state.bodies[i];
+      if (b.dead) { state.bodies.splice(i, 1); continue; }
+      if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt);
+      b.blinkTimer -= dt;
+      if (b.blinkTimer < -0.14) b.blinkTimer = 2.2 + Math.random() * 3.5;
+
+      const spd = Math.hypot(b.vx, b.vy);
+      if (b.kind !== 'bird') {
+        if (spd < 10 && Math.abs(b.omega) < 0.08) {
+          b.sleepTimer += dt;
+          if (b.sleepTimer > 0.65) { b.sleeping = true; b.vx = 0; b.vy = 0; b.omega = 0; }
+        } else {
+          b.sleepTimer = 0;
+        }
+      } else if (b.launched) {
+        if (spd > 90 && Math.random() < 0.65) {
+          b.trail.push({ x: b.x, y: b.y, r: 3.5 });
+          if (b.trail.length > 42) b.trail.shift();
+        }
+        if (b.subType === 'yellow' && b.abilityUsed && spd > 400) {
+          state.vfx.spawnAfterimage(b.x, b.y, b.r, '#ffd54f');
+        }
+      }
+    }
+    state.flyingBirds = state.flyingBirds.filter(b => !b.dead);
+  }
+
+  /* ================= GAME LOOP & FLOW ================= */
+  function updateGame(dt) {
+    state.time += dt;
+    const lvl = LEVELS[state.levelIdx];
+    const biome = BIOMES[lvl.biome];
+
+    // Clouds drift
+    for (const c of state.clouds) {
+      c.x += c.speed * dt;
+      if (c.x > WORLD_W + 180) c.x = -180;
+    }
+
+    // Smooth score roll
+    if (state.displayScore < state.score) {
+      state.displayScore = Math.min(state.score, Math.ceil(state.displayScore + (state.score - state.displayScore) * 12 * dt + 20));
+      updateScoreHUD();
+    }
+
+    // Combo decay
+    if (state.comboTimer > 0) {
+      state.comboTimer -= dt;
+      if (state.comboTimer <= 0) {
+        state.combo = 0;
+        document.getElementById('comboBanner').classList.remove('show');
+      }
+    }
+
+    if (state.graceTimer > 0) state.graceTimer -= dt;
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
+
+    // Hit-stop micro-freeze for juicy AAA impact feel
+    if (state.hitStop > 0) {
+      state.hitStop -= dt;
+      state.vfx.update(dt * 0.25, biome);
+      return;
+    }
+
+    if (state.mode === 'playing') {
+      stepPhysics(dt);
+    }
+    state.vfx.update(dt, biome);
+
+    // Camera Director
+    const baseZoom = Math.max(0.62, Math.min(1.02, W / 1420));
+    if (state.mode === 'menu') {
+      state.cam.targetX = 1050 + Math.sin(state.time * 0.22) * 320;
+      state.cam.targetY = GROUND_Y - 210;
+      state.cam.targetZoom = baseZoom * 0.96;
+    } else if (state.cam.introTimer > 0) {
+      state.cam.introTimer -= dt;
+      if (state.cam.introTimer <= 0.55) {
+        state.cam.targetX = SLING_X + 360;
+        state.cam.targetY = GROUND_Y - 210;
+        state.cam.targetZoom = baseZoom;
+      }
+    } else if (!state.cam.manual) {
+      const lead = state.flyingBirds[0];
+      if (lead) {
+        state.cam.targetX = Math.max(SLING_X + 240, Math.min(WORLD_W - 460, lead.x + 180));
+        const altZoom = Math.max(0.62, baseZoom - Math.max(0, (GROUND_Y - lead.y - 260) / 1400));
+        state.cam.targetZoom = altZoom;
+        state.cam.targetY = Math.min(GROUND_Y - 190, Math.max(260, lead.y + 40));
+      } else {
+        state.cam.targetX = SLING_X + 350;
+        state.cam.targetY = GROUND_Y - 205;
+        state.cam.targetZoom = baseZoom;
+      }
+    }
+
+    const lerp = 1 - Math.exp(-5.5 * dt);
+    state.cam.x += (state.cam.targetX - state.cam.x) * lerp;
+    state.cam.y += (state.cam.targetY - state.cam.y) * lerp;
+    state.cam.zoom += (state.cam.targetZoom - state.cam.zoom) * lerp;
+
+    // Check turn advancement & Win/Loss conditions
+    if (state.mode === 'playing') {
+      const pigsLeft = state.bodies.filter(b => b.kind === 'pig' && !b.dead).length;
+      document.getElementById('hudPigsLeft').textContent = pigsLeft;
+
+      // Check if flying birds have settled
+      if (!state.activeBird) {
+        const allCalm = state.bodies.every(b => b.sleeping || (Math.hypot(b.vx, b.vy) < 28 && Math.abs(b.omega) < 0.22));
+        const birdsMoving = state.flyingBirds.some(b => Math.hypot(b.vx, b.vy) > 32);
+
+        if (pigsLeft === 0) {
+          state.settleTimer += dt;
+          if (state.settleTimer > 1.25) finishLevel(true);
+        } else if (!birdsMoving && allCalm) {
+          state.settleTimer += dt;
+          if (state.settleTimer > 0.75) {
+            state.settleTimer = 0;
+            // Save trail of previous bird
+            if (state.flyingBirds[0] && state.flyingBirds[0].trail.length) {
+              state.prevTrail = [...state.flyingBirds[0].trail];
+            }
+            // Clear old birds
+            for (const fb of state.flyingBirds) {
+              state.vfx.spawnDebris(fb.x, fb.y, fb.subType, 8, 120);
+              fb.dead = true;
+            }
+            state.flyingBirds = [];
+            document.getElementById('abilityPrompt').classList.remove('active');
+
+            if (state.birdQueue.length > 0) {
+              state.cam.manual = false;
+              loadNextBird();
+            } else {
+              finishLevel(false);
+            }
+          }
+        } else {
+          state.settleTimer = 0;
+        }
+      } else if (pigsLeft === 0) {
+        state.settleTimer += dt;
+        if (state.settleTimer > 1.1) finishLevel(true);
+      }
+    }
+  }
+
+  function finishLevel(won) {
+    if (state.mode !== 'playing') return;
+    state.mode = won ? 'won' : 'lost';
+    document.getElementById('abilityPrompt').classList.remove('active');
+
+    const lvl = LEVELS[state.levelIdx];
+    if (won) {
+      // Bonus for remaining birds (in queue + active on slingshot)
+      const remaining = state.birdQueue.length + (state.activeBird ? 1 : 0);
+      for (let i = 0; i < remaining; i++) {
+        addScore(10000, SLING_X - 40 - i * 36, SLING_Y - 50 - i * 18, '#ffd54f');
+      }
+      sfx.playVictory();
+    }
+
+    let stars = 0;
+    if (won) {
+      stars = 1;
+      if (state.score >= lvl.stars[1]) stars = 2;
+      if (state.score >= lvl.stars[2]) stars = 3;
+      const prevBest = saveData.best[lvl.id] || 0;
+      if (state.score > prevBest) saveData.best[lvl.id] = state.score;
+      const prevStars = saveData.stars[lvl.id] || 0;
+      if (stars > prevStars) saveData.stars[lvl.id] = stars;
+      persistSave();
+    }
+
+    // Populate Result Modal
+    const titleEl = document.getElementById('resultTitle');
+    titleEl.textContent = won ? '🏆 战役胜利！' : '💥 差一点点！';
+    titleEl.className = 'result-title ' + (won ? 'win' : 'lose');
+    document.getElementById('resScore').textContent = state.score.toLocaleString();
+    document.getElementById('resBest').textContent = (saveData.best[lvl.id] || state.score).toLocaleString();
+    document.getElementById('btnResNext').style.display = (won && state.levelIdx < LEVELS.length - 1) ? 'inline-block' : 'none';
+
+    [1, 2, 3].forEach(i => document.getElementById('rStar' + i).classList.remove('earned'));
+    showOverlay('resultOverlay');
+
+    if (won) {
+      for (let i = 1; i <= stars; i++) {
+        setTimeout(() => {
+          document.getElementById('rStar' + i).classList.add('earned');
+          sfx.playStar(i - 1);
+        }, 320 * i);
+      }
+    }
+  }
+
+  /* =====================================================================
+     6. AAA RENDERING PIPELINE (Parallax, God Rays, Materials, Expressive Art)
+     ===================================================================== */
+  function render() {
+    ctx.save();
+    ctx.scale(DPR, DPR);
+
+    const lvl = LEVELS[state.levelIdx];
+    const biome = BIOMES[lvl.biome];
+
+    // 1. Sky Gradient (Screen Space)
+    const skyG = ctx.createLinearGradient(0, 0, 0, H);
+    skyG.addColorStop(0, biome.sky[0]);
+    skyG.addColorStop(0.42, biome.sky[1]);
+    skyG.addColorStop(0.78, biome.sky[2]);
+    skyG.addColorStop(1, biome.sky[3]);
+    ctx.fillStyle = skyG;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Aurora Borealis (for Frost & Celestial Biomes)
+    if (biome.aurora) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let band = 0; band < 3; band++) {
+        ctx.beginPath();
+        const baseY = H * (0.14 + band * 0.08);
+        ctx.moveTo(0, baseY);
+        for (let x = 0; x <= W; x += 40) {
+          const y = baseY + Math.sin(x * 0.004 + state.time * (0.6 + band * 0.25) + band) * 34;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W, baseY + 95);
+        ctx.lineTo(0, baseY + 95);
+        ctx.closePath();
+        const ag = ctx.createLinearGradient(0, baseY - 30, 0, baseY + 95);
+        ag.addColorStop(0, 'transparent');
+        ag.addColorStop(0.5, band % 2 ? 'rgba(56, 232, 255, 0.14)' : 'rgba(74, 222, 128, 0.14)');
+        ag.addColorStop(1, 'transparent');
+        ctx.fillStyle = ag;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 3. Sun / Moon + Volumetric God Rays
+    const sunX = W * biome.sunX - (state.cam.x - 1000) * 0.04;
+    const sunY = H * biome.sunY;
+    ctx.save();
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 210);
+    sunGlow.addColorStop(0, biome.sunColor);
+    sunGlow.addColorStop(0.25, biome.sunColor + '88');
+    sunGlow.addColorStop(1, 'transparent');
+    ctx.fillStyle = sunGlow;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 210, 0, Math.PI * 2);
+    ctx.fill();
+    // Subtle sunbeams
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.07;
+    ctx.fillStyle = biome.sunColor;
+    for (let r = 0; r < 5; r++) {
+      ctx.beginPath();
+      const ang = 0.45 + r * 0.22 + Math.sin(state.time * 0.3 + r) * 0.04;
+      ctx.moveTo(sunX, sunY);
+      ctx.lineTo(sunX + Math.cos(ang) * 900, sunY + Math.sin(ang) * 900);
+      ctx.lineTo(sunX + Math.cos(ang + 0.09) * 900, sunY + Math.sin(ang + 0.09) * 900);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 4. Parallax Mountains & Rolling Hills
+    drawParallaxLayer(biome.hillFar, 0.16, H * 0.64, 130, 0.0024);
+    drawParallaxLayer(biome.hillMid, 0.32, H * 0.72, 95, 0.0036);
+    drawParallaxLayer(biome.hillNear, 0.52, H * 0.80, 60, 0.0052);
+
+    // 5. Camera World Transform + Screen Shake
+    ctx.save();
+    const sx = (Math.random() - 0.5) * state.shake * 2;
+    const sy = (Math.random() - 0.5) * state.shake * 2;
+    ctx.translate(W * 0.5 + sx, H * 0.5 + sy);
+    ctx.scale(state.cam.zoom, state.cam.zoom);
+    ctx.translate(-state.cam.x, -state.cam.y);
+
+    // Clouds in world space
+    drawClouds();
+
+    // Ambient weather/pollen behind foreground
+    state.vfx.drawAmbient(ctx);
+
+    // Ground & Layered Terrain
+    drawGround(biome);
+
+    // Slingshot Back Fork & Back Band
+    drawSlingshotBack();
+
+    // Previous shot ghost trail
+    if (state.prevTrail.length) {
+      ctx.save();
+      for (let i = 0; i < state.prevTrail.length; i += 2) {
+        const pt = state.prevTrail[i];
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Predictive Aiming Trajectory Arc
+    if (state.drag.active && state.drag.mode === 'sling' && state.activeBird) {
+      drawTrajectoryPreview();
+    }
+
+    // Waiting birds near slingshot
+    state.birdQueue.forEach((type, idx) => {
+      const wx = SLING_X - 68 - idx * 46;
+      const hop = Math.abs(Math.sin(state.time * 3.4 + idx * 1.4)) * 7;
+      const def = BIRD_DEFS[type];
+      drawBirdArt(wx, GROUND_Y - def.r - hop, def.r, type, 0, 1, 0, false);
+    });
+
+    // Rigid Bodies (Blocks, Pigs, Flying Birds)
+    for (const b of state.bodies) {
+      if (b.dead) continue;
+      if (b.kind === 'block') drawBlockArt(b);
+      else if (b.kind === 'pig') drawPigArt(b);
+      else if (b.kind === 'bird') {
+        // Active flight trail
+        if (b.trail.length) {
+          ctx.save();
+          b.trail.forEach((pt, idx) => {
+            ctx.globalAlpha = (idx / b.trail.length) * 0.72;
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 2.5 + (idx / b.trail.length) * 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+        }
+        drawBirdArt(b.x, b.y, b.r, b.subType, b.angle, b.vx >= 0 ? 1 : -1, b.blinkTimer, b.abilityUsed);
+      }
+    }
+
+    // Active bird in slingshot pouch
+    if (state.activeBird && !state.activeBird.launched) {
+      const b = state.activeBird;
+      drawBirdArt(b.x, b.y, b.r, b.subType, 0, 1, b.blinkTimer, false);
+    }
+
+    // Slingshot Front Fork & Front Band
+    drawSlingshotFront();
+
+    // World VFX (Particles, Shockwaves, Floating Scores)
+    state.vfx.drawWorldVFX(ctx);
+
+    ctx.restore(); // End world transform
+
+    // Screen-space impact flash & lightning
+    if (state.vfx.flashAlpha > 0) {
+      ctx.fillStyle = `rgba(255, 240, 200, ${state.vfx.flashAlpha})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (state.vfx.lightningAlpha > 0) {
+      ctx.fillStyle = `rgba(200, 225, 255, ${state.vfx.lightningAlpha})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.restore();
+  }
+
+  function drawParallaxLayer(color, factor, baseY, amp, freq) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    const offset = state.cam.x * factor;
+    for (let x = 0; x <= W + 40; x += 32) {
+      const wx = x + offset;
+      const y = baseY - Math.sin(wx * freq) * amp - Math.cos(wx * freq * 2.1) * (amp * 0.42);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawClouds() {
+    ctx.save();
+    for (const c of state.clouds) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.scale(c.scale, c.scale);
+      ctx.fillStyle = 'rgba(255,255,255,0.26)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 32, 0, Math.PI * 2);
+      ctx.arc(32, -10, 38, 0, Math.PI * 2);
+      ctx.arc(68, 0, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawGround(biome) {
+    // Deep soil
+    const soilG = ctx.createLinearGradient(0, GROUND_Y, 0, GROUND_Y + 420);
+    soilG.addColorStop(0, biome.groundSoil);
+    soilG.addColorStop(1, '#0c0a09');
+    ctx.fillStyle = soilG;
+    ctx.fillRect(-400, GROUND_Y, WORLD_W + 900, 520);
+
+    // Top turf strip with glossy highlight
+    ctx.fillStyle = biome.groundTop;
+    ctx.fillRect(-400, GROUND_Y - 4, WORLD_W + 900, 20);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(-400, GROUND_Y - 4, WORLD_W + 900, 4);
+
+    // Swaying grass blades
+    ctx.strokeStyle = biome.groundTop;
+    ctx.lineWidth = 2.2;
+    for (const g of state.grass) {
+      const sway = Math.sin(state.time * 2.4 + g.phase) * 4;
+      ctx.beginPath();
+      ctx.moveTo(g.x, GROUND_Y);
+      ctx.quadraticCurveTo(g.x + sway * 0.5, GROUND_Y - g.h * 0.6, g.x + sway, GROUND_Y - g.h);
+      ctx.stroke();
+    }
+
+    // Slingshot stone pedestal
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.roundRect(SLING_X - 44, GROUND_Y - 14, 88, 18, 6);
+    ctx.fill();
+  }
+
+  function getBandAnchor() {
+    if (state.activeBird && !state.activeBird.launched) {
+      const dx = state.activeBird.x - SLING_X;
+      const dy = state.activeBird.y - SLING_Y;
+      const len = Math.hypot(dx, dy);
+      if (len > 2) {
+        return {
+          x: state.activeBird.x + (dx / len) * (state.activeBird.r * 0.85),
+          y: state.activeBird.y + (dy / len) * (state.activeBird.r * 0.85)
+        };
+      }
+    }
+    return { x: SLING_X, y: SLING_Y };
+  }
+
+  function drawSlingshotBack() {
+    const anchor = getBandAnchor();
+    ctx.save();
+    // Back wood fork
+    ctx.strokeStyle = '#5c3317';
+    ctx.lineWidth = 15;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(SLING_X, GROUND_Y - 10);
+    ctx.lineTo(SLING_X, SLING_Y + 42);
+    ctx.lineTo(SLING_X + 18, SLING_Y - 8);
+    ctx.stroke();
+
+    // Back elastic band
+    ctx.strokeStyle = '#3e1f0d';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(SLING_X + 16, SLING_Y - 4);
+    ctx.lineTo(anchor.x, anchor.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSlingshotFront() {
+    const anchor = getBandAnchor();
+    ctx.save();
+    // Front elastic band
+    ctx.strokeStyle = '#5d2e14';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(SLING_X - 18, SLING_Y - 4);
+    ctx.lineTo(anchor.x, anchor.y);
+    ctx.stroke();
+
+    // Leather pouch
+    if (state.activeBird && !state.activeBird.launched) {
+      ctx.fillStyle = '#2d1810';
+      ctx.beginPath();
+      ctx.arc(anchor.x, anchor.y, 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Front wood fork with specular edge
+    ctx.strokeStyle = '#7c4722';
+    ctx.lineWidth = 15;
+    ctx.beginPath();
+    ctx.moveTo(SLING_X, GROUND_Y - 10);
+    ctx.lineTo(SLING_X, SLING_Y + 42);
+    ctx.lineTo(SLING_X - 20, SLING_Y - 8);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,220,170,0.28)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(SLING_X - 5, GROUND_Y - 16);
+    ctx.lineTo(SLING_X - 5, SLING_Y + 40);
+    ctx.lineTo(SLING_X - 23, SLING_Y - 8);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTrajectoryPreview() {
+    const b = state.activeBird;
+    const vx = (SLING_X - b.x) * LAUNCH_POWER;
+    const vy = (SLING_Y - b.y) * LAUNCH_POWER;
+    ctx.save();
+    for (let i = 1; i <= 20; i++) {
+      const t = i * 0.055;
+      const px = b.x + vx * t;
+      const py = b.y + vy * t + 0.5 * GRAVITY * t * t;
+      if (py > GROUND_Y) break;
+      const alpha = (1 - i / 21) * 0.92;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = i % 2 === 0 ? '#ffd54f' : '#ffffff';
+      ctx.shadowColor = '#ffd54f';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(px, py, 5.2 - i * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawBlockArt(b) {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.angle);
+    const hw = b.w * 0.5, hh = b.h * 0.5;
+    const dmgRatio = b.hp / b.maxHp;
+
+    if (b.material === 'wood') {
+      const g = ctx.createLinearGradient(-hw, -hh, hw, hh);
+      g.addColorStop(0, '#deb068');
+      g.addColorStop(0.5, '#b87d3b');
+      g.addColorStop(1, '#8c5822');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.roundRect(-hw, -hh, b.w, b.h, 3); ctx.fill();
+      // Wood grain
+      ctx.strokeStyle = 'rgba(65, 34, 8, 0.25)';
+      ctx.lineWidth = 1.5;
+      const lines = b.w > b.h ? 3 : 2;
+      for (let i = 1; i <= lines; i++) {
+        ctx.beginPath();
+        if (b.w > b.h) {
+          const ly = -hh + (b.h / (lines + 1)) * i;
+          ctx.moveTo(-hw + 4, ly); ctx.lineTo(hw - 4, ly);
+        } else {
+          const lx = -hw + (b.w / (lines + 1)) * i;
+          ctx.moveTo(lx, -hh + 4); ctx.lineTo(lx, hh - 4);
+        }
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#5c3610';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-hw, -hh, b.w, b.h);
+    } else if (b.material === 'ice') {
+      const g = ctx.createLinearGradient(-hw, -hh, hw, hh);
+      g.addColorStop(0, 'rgba(224, 249, 255, 0.88)');
+      g.addColorStop(0.5, 'rgba(116, 224, 255, 0.72)');
+      g.addColorStop(1, 'rgba(56, 189, 248, 0.82)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.roundRect(-hw, -hh, b.w, b.h, 4); ctx.fill();
+      // Specular glass sheen
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillRect(-hw + 3, -hh + 3, b.w - 6, Math.min(6, b.h * 0.25));
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(-hw, -hh, b.w, b.h);
+    } else if (b.material === 'stone') {
+      const g = ctx.createLinearGradient(-hw, -hh, hw, hh);
+      g.addColorStop(0, '#94a3b8');
+      g.addColorStop(0.5, '#64748b');
+      g.addColorStop(1, '#475569');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.roundRect(-hw, -hh, b.w, b.h, 3); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-hw + 2, -hh + 2, b.w - 4, b.h - 4);
+      ctx.strokeStyle = '#1e293b';
+      ctx.strokeRect(-hw, -hh, b.w, b.h);
+    } else if (b.material === 'tnt') {
+      const pulse = 0.75 + Math.sin(state.time * 7) * 0.25;
+      ctx.shadowColor = `rgba(255, 60, 40, ${pulse * 0.7})`;
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = '#c62828';
+      ctx.beginPath(); ctx.roundRect(-hw, -hh, b.w, b.h, 5); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ffca28';
+      ctx.fillRect(-hw, -10, b.w, 20);
+      ctx.strokeStyle = '#4e1515';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(-hw, -hh, b.w, b.h);
+      ctx.fillStyle = '#1a0a0a';
+      ctx.font = '900 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('TNT', 0, 1);
+    }
+
+    // Progressive Crack Overlay when damaged
+    if (dmgRatio < 0.72) {
+      ctx.strokeStyle = b.material === 'ice' ? 'rgba(255,255,255,0.9)' : 'rgba(15, 10, 8, 0.75)';
+      ctx.lineWidth = dmgRatio < 0.38 ? 2.4 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.4, -hh * 0.3);
+      ctx.lineTo(0, 0);
+      ctx.lineTo(hw * 0.5, hh * 0.2);
+      if (dmgRatio < 0.42) {
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-hw * 0.25, hh * 0.6);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(hw * 0.35, -hh * 0.55);
+      }
+      ctx.stroke();
+    }
+
+    if (b.hitFlash > 0) {
+      ctx.fillStyle = `rgba(255,255,255,${b.hitFlash * 2.5})`;
+      ctx.fillRect(-hw, -hh, b.w, b.h);
+    }
+    ctx.restore();
+  }
+
+  function drawPigArt(b) {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.angle);
+    const breath = 1 + Math.sin(state.time * 4 + b.id) * 0.03;
+    ctx.scale(breath, 2 - breath);
+    const r = b.r;
+
+    // Ears
+    ctx.fillStyle = '#4ade80';
+    ctx.strokeStyle = '#14532d';
+    ctx.lineWidth = 2;
+    [-0.65, 0.65].forEach(side => {
+      ctx.beginPath();
+      ctx.arc(side * r * 0.85, -r * 0.72, r * 0.28, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    });
+
+    // Body sphere with 3D shading
+    const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.15, 0, 0, r);
+    g.addColorStop(0, '#bbf7d0');
+    g.addColorStop(0.55, '#4ade80');
+    g.addColorStop(1, '#15803d');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#14532d'; ctx.lineWidth = 2.2; ctx.stroke();
+
+    // Eyes (panic if bird nearby!)
+    const danger = state.flyingBirds.some(fb => Math.hypot(fb.x - b.x, fb.y - b.y) < 260);
+    const blink = b.blinkTimer < 0;
+    [-0.42, 0.42].forEach(side => {
+      const ex = side * r, ey = -r * 0.1;
+      if (blink && !danger) {
+        ctx.strokeStyle = '#14532d'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(ex - 4, ey); ctx.lineTo(ex + 4, ey); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(ex, ey, r * (danger ? 0.28 : 0.22), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(ex + (side > 0 ? 1.5 : -1.5), ey, r * 0.1, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+
+    // Snout
+    ctx.fillStyle = '#86efac';
+    ctx.strokeStyle = '#166534';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.ellipse(0, r * 0.16, r * 0.42, r * 0.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#14532d';
+    ctx.beginPath(); ctx.ellipse(-r * 0.15, r * 0.16, r * 0.08, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(r * 0.15, r * 0.16, r * 0.08, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Bruise if damaged
+    if (b.hp < b.maxHp * 0.65) {
+      ctx.fillStyle = 'rgba(107, 33, 168, 0.42)';
+      ctx.beginPath(); ctx.arc(-r * 0.38, -r * 0.12, r * 0.25, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Helmet or King Crown
+    if (b.subType === 'helmet') {
+      ctx.fillStyle = '#64748b';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, -r * 0.18, r * 1.04, Math.PI * 1.06, Math.PI * 1.94); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else if (b.subType === 'king') {
+      ctx.fillStyle = '#ffd54f';
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.62, -r * 0.78);
+      ctx.lineTo(-r * 0.45, -r * 1.45);
+      ctx.lineTo(-r * 0.12, -r * 1.08);
+      ctx.lineTo(0, -r * 1.56);
+      ctx.lineTo(r * 0.12, -r * 1.08);
+      ctx.lineTo(r * 0.45, -r * 1.45);
+      ctx.lineTo(r * 0.62, -r * 0.78);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawBirdArt(x, y, r, type, angle, facing, blinkTimer, abilityUsed) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(facing, 1);
+
+    // Tail feathers
+    ctx.fillStyle = '#111827';
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.85, 0);
+    ctx.lineTo(-r * 1.38, -r * 0.35);
+    ctx.lineTo(-r * 1.25, 0);
+    ctx.lineTo(-r * 1.4, r * 0.28);
+    ctx.closePath();
+    ctx.fill();
+
+    if (type === 'yellow') {
+      // Sleek triangular Chuck
+      const g = ctx.createLinearGradient(0, -r, 0, r);
+      g.addColorStop(0, '#fff176');
+      g.addColorStop(0.6, '#fbc02d');
+      g.addColorStop(1, '#f57f17');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 1.18);
+      ctx.quadraticCurveTo(r * 1.15, r * 0.35, r * 0.95, r * 0.88);
+      ctx.quadraticCurveTo(0, r * 1.05, -r * 0.95, r * 0.88);
+      ctx.quadraticCurveTo(-r * 1.15, r * 0.35, 0, -r * 1.18);
+      ctx.fill();
+      ctx.strokeStyle = '#7c4a03'; ctx.lineWidth = 2; ctx.stroke();
+    } else {
+      // Spherical body with 3D lighting
+      const palettes = {
+        red:   ['#ff6b6b', '#e53935', '#991b1b'],
+        black: ['#546e7a', '#263238', '#0d1317'],
+        blue:  ['#80d8ff', '#039be5', '#01579b']
+      };
+      const pal = palettes[type] || palettes.red;
+      const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);
+      g.addColorStop(0, pal[0]);
+      g.addColorStop(0.55, pal[1]);
+      g.addColorStop(1, pal[2]);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+
+      // Belly patch
+      ctx.fillStyle = type === 'black' ? '#455a64' : '#fde8c8';
+      ctx.beginPath(); ctx.ellipse(r * 0.1, r * 0.56, r * 0.58, r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Crest or Fuse
+      if (type === 'black') {
+        ctx.strokeStyle = '#37474f'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, -r * 0.9); ctx.quadraticCurveTo(r * 0.3, -r * 1.45, r * 0.1, -r * 1.55); ctx.stroke();
+        // Sparkling fuse tip
+        ctx.fillStyle = '#ffab00'; ctx.shadowColor = '#ff5722'; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.arc(r * 0.1, -r * 1.55, 4 + Math.sin(state.time * 24) * 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = pal[1];
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.1, -r * 1.02, r * 0.22, r * 0.4, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Expressive Eyes & Angry Eyebrows
+    const ex = r * 0.25, ey = -r * 0.08;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(ex - r * 0.22, ey, r * 0.24, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ex + r * 0.2, ey, r * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(ex - r * 0.16, ey, r * 0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ex + r * 0.24, ey, r * 0.1, 0, Math.PI * 2); ctx.fill();
+
+    // Thick fierce eyebrows
+    ctx.strokeStyle = type === 'black' ? '#ff7043' : '#111827';
+    ctx.lineWidth = r * 0.22;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ex - r * 0.48, ey - r * 0.32);
+    ctx.lineTo(ex + r * 0.02, ey - r * 0.12);
+    ctx.lineTo(ex + r * 0.48, ey - r * 0.32);
+    ctx.stroke();
+
+    // Beak
+    ctx.fillStyle = '#ffa000';
+    ctx.strokeStyle = '#7c2d12';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(ex - r * 0.05, ey + r * 0.15);
+    ctx.lineTo(ex + r * 0.65, ey + r * 0.32);
+    ctx.lineTo(ex - r * 0.02, ey + r * 0.56);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.restore();
+  }
+
+  /* =====================================================================
+     7. INPUT HANDLING (Mouse, Touch & Keyboard)
+     ===================================================================== */
+  function getPointerPos(e) {
+    const t = e.touches ? e.touches[0] : e;
+    return { x: t.clientX, y: t.clientY };
+  }
+
+  function onPointerDown(e) {
+    if (state.mode !== 'playing') return;
+    sfx.unlock();
+    const pos = getPointerPos(e);
+    const w = screenToWorld(pos.x, pos.y);
+
+    // If a bird is mid-flight with an unused ability, tapping activates it!
+    if (state.flyingBirds.some(b => !b.abilityUsed && !b.dead)) {
+      activateBirdAbility();
+      return;
+    }
+
+    // Grab active bird on slingshot
+    if (state.activeBird && !state.activeBird.launched) {
+      const dist = Math.hypot(w.x - state.activeBird.x, w.y - state.activeBird.y);
+      if (dist < 78) {
+        state.drag = { active: true, mode: 'sling', startX: pos.x, startY: pos.y };
+        state.cam.introTimer = 0;
+        state.cam.manual = false;
+        return;
+      }
+    }
+
+    // Otherwise pan camera
+    state.drag = { active: true, mode: 'pan', startX: pos.x, startY: pos.y, camStartX: state.cam.targetX };
+    state.cam.introTimer = 0;
+    state.cam.manual = true;
+  }
+
+  function onPointerMove(e) {
+    if (!state.drag.active || state.mode !== 'playing') return;
+    const pos = getPointerPos(e);
+    if (state.drag.mode === 'sling' && state.activeBird) {
+      const w = screenToWorld(pos.x, pos.y);
+      let dx = w.x - SLING_X, dy = w.y - SLING_Y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > MAX_PULL) {
+        dx = (dx / dist) * MAX_PULL;
+        dy = (dy / dist) * MAX_PULL;
+      }
+      state.activeBird.x = SLING_X + dx;
+      state.activeBird.y = Math.min(GROUND_Y - state.activeBird.r - 4, SLING_Y + dy);
+      if (dist > 20) sfx.playStretch(dist / MAX_PULL);
+    } else if (state.drag.mode === 'pan') {
+      const dx = (pos.x - state.drag.startX) / state.cam.zoom;
+      state.cam.targetX = Math.max(420, Math.min(WORLD_W - 420, state.drag.camStartX - dx));
+    }
+  }
+
+  function onPointerUp() {
+    if (!state.drag.active) return;
+    if (state.drag.mode === 'sling' && state.activeBird) {
+      const b = state.activeBird;
+      const dx = SLING_X - b.x, dy = SLING_Y - b.y;
+      const pull = Math.hypot(dx, dy);
+      if (pull > 24) {
+        // Launch!
+        b.vx = dx * LAUNCH_POWER;
+        b.vy = dy * LAUNCH_POWER;
+        b.launched = true;
+        state.bodies.push(b);
+        state.flyingBirds.push(b);
+        state.activeBird = null;
+        state.cam.manual = false;
+        sfx.playLaunch(b.subType);
+        state.vfx.spawnDebris(SLING_X, SLING_Y, b.subType, 7, 130);
+        const prompt = document.getElementById('abilityPrompt');
+        prompt.textContent = `⚡ 点击屏幕或按空格释放：${BIRD_DEFS[b.subType].ability}`;
+        prompt.classList.add('active');
+        updateHUD();
+      } else {
+        // Snap back
+        b.x = SLING_X; b.y = SLING_Y;
+      }
+    }
+    state.drag.active = false;
+    state.drag.mode = null;
+  }
+
+  canvas.addEventListener('mousedown', onPointerDown);
+  window.addEventListener('mousemove', onPointerMove);
+  window.addEventListener('mouseup', onPointerUp);
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); onPointerDown(e); }, { passive: false });
+  window.addEventListener('touchmove', e => { if (state.drag.active) { e.preventDefault(); onPointerMove(e); } }, { passive: false });
+  window.addEventListener('touchend', onPointerUp);
+
+  canvas.addEventListener('wheel', e => {
+    if (state.mode !== 'playing') return;
+    state.cam.manual = true;
+    state.cam.targetZoom = Math.max(0.55, Math.min(1.18, state.cam.targetZoom - e.deltaY * 0.0008));
+  }, { passive: true });
+
+  window.addEventListener('keydown', e => {
+    if (state.mode !== 'playing') return;
+    if (e.code === 'Space') { e.preventDefault(); activateBirdAbility(); }
+    else if (e.key === 'r' || e.key === 'R') { sfx.playUI(480); loadLevel(state.levelIdx, true); }
+    else if (e.key === 'm' || e.key === 'M') toggleSound();
+    else if (e.code === 'Tab') { e.preventDefault(); toggleCamView(); }
+  });
+
+  /* =====================================================================
+     8. HUD & UI OVERLAY MANAGEMENT
+     ===================================================================== */
+  function showOverlay(id) {
+    ['menuOverlay', 'levelOverlay', 'guideOverlay', 'resultOverlay'].forEach(oid => {
+      document.getElementById(oid).classList.toggle('active', oid === id);
+    });
+  }
+
+  function updateScoreHUD() {
+    document.getElementById('hudScore').textContent = state.displayScore.toLocaleString();
+    const lvl = LEVELS[state.levelIdx];
+    const pct = Math.min(100, (state.displayScore / lvl.stars[2]) * 100);
+    document.getElementById('starMeterFill').style.width = pct + '%';
+    document.getElementById('markStar1').classList.toggle('lit', state.displayScore >= lvl.stars[0]);
+    document.getElementById('markStar2').classList.toggle('lit', state.displayScore >= lvl.stars[1]);
+    document.getElementById('markStar3').classList.toggle('lit', state.displayScore >= lvl.stars[2]);
+  }
+
+  function updateHUD() {
+    const lvl = LEVELS[state.levelIdx];
+    document.getElementById('hudLevelBadge').textContent = `STAGE 0${lvl.id}`;
+    document.getElementById('hudLevelName').textContent = lvl.name;
+    document.getElementById('hudPigsLeft').textContent = state.bodies.filter(b => b.kind === 'pig' && !b.dead).length;
+    updateScoreHUD();
+
+    const tray = document.getElementById('birdTray');
+    const items = [];
+    if (state.activeBird) items.push({ type: state.activeBird.subType, current: true });
+    state.birdQueue.forEach(t => items.push({ type: t, current: false }));
+
+    tray.innerHTML = `<span class="tray-label">战队队列</span>` + (items.length
+      ? items.map(it => {
+          const d = BIRD_DEFS[it.type];
+          return `<div class="bird-chip ${it.current ? 'current' : ''}">
+            <span class="bird-dot" style="background:${d.color};color:${d.color}"></span>
+            <span>${d.name.split(' ')[0]}</span>
+          </div>`;
+        }).join('')
+      : `<span style="font-size:12px;color:rgba(255,255,255,0.5)">已全部出击</span>`);
+  }
+
+  function buildLevelCards() {
+    const grid = document.getElementById('levelGrid');
+    grid.innerHTML = LEVELS.map((lvl, idx) => {
+      const st = saveData.stars[lvl.id] || 0;
+      const best = saveData.best[lvl.id] || 0;
+      const starsHtml = [1, 2, 3].map(i => `<span style="color:${i <= st ? '#ffd54f' : 'rgba(255,255,255,0.2)'}">★</span>`).join('');
+      return `<div class="level-card" data-idx="${idx}">
+        <div class="level-card-banner" style="background:${BIOMES[lvl.biome].banner}"></div>
+        <div class="level-card-num">STAGE 0${lvl.id}</div>
+        <div class="level-card-name">${lvl.name}</div>
+        <div class="level-card-desc">${lvl.desc}</div>
+        <div class="level-card-footer">
+          <div class="card-stars">${starsHtml}</div>
+          <div class="card-best">${best > 0 ? '最高 ' + best.toLocaleString() : '待挑战'}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    grid.querySelectorAll('.level-card').forEach(card => {
+      card.addEventListener('click', () => {
+        sfx.unlock(); sfx.playUI(620);
+        loadLevel(Number(card.dataset.idx), true);
+      });
+    });
+  }
+
+  function toggleSound() {
+    sfx.unlock();
+    const on = sfx.toggle();
+    document.getElementById('btnSound').textContent = on ? '🔊' : '🔇';
+  }
+
+  function toggleCamView() {
+    sfx.playUI(520);
+    state.cam.manual = !state.cam.manual;
+    if (state.cam.manual) {
+      state.cam.targetX = 1440;
+      state.cam.targetZoom = Math.max(0.62, Math.min(0.95, W / 1500));
+    }
+  }
+
+  // Button bindings
+  document.getElementById('btnStartGame').addEventListener('click', () => { sfx.unlock(); sfx.playUI(660); loadLevel(0, true); });
+  document.getElementById('btnOpenLevels').addEventListener('click', () => { sfx.unlock(); sfx.playUI(560); buildLevelCards(); showOverlay('levelOverlay'); });
+  document.getElementById('btnOpenGuide').addEventListener('click', () => { sfx.unlock(); sfx.playUI(560); showOverlay('guideOverlay'); });
+  document.getElementById('btnCloseLevels').addEventListener('click', () => { sfx.playUI(440); showOverlay(state.mode === 'playing' ? null : 'menuOverlay'); });
+  document.getElementById('btnCloseGuide').addEventListener('click', () => { sfx.playUI(440); showOverlay('menuOverlay'); });
+  document.getElementById('btnMenu').addEventListener('click', () => { sfx.playUI(520); buildLevelCards(); showOverlay('levelOverlay'); });
+  document.getElementById('btnRestart').addEventListener('click', () => { sfx.playUI(500); loadLevel(state.levelIdx, true); });
+  document.getElementById('btnCam').addEventListener('click', toggleCamView);
+  document.getElementById('btnSound').addEventListener('click', toggleSound);
+  document.getElementById('btnResLevels').addEventListener('click', () => { sfx.playUI(520); buildLevelCards(); showOverlay('levelOverlay'); });
+  document.getElementById('btnResReplay').addEventListener('click', () => { sfx.playUI(560); loadLevel(state.levelIdx, true); });
+  document.getElementById('btnResNext').addEventListener('click', () => { sfx.playUI(680); loadLevel(Math.min(LEVELS.length - 1, state.levelIdx + 1), true); });
+
+  /* =====================================================================
+     9. BOOTSTRAP & MAIN ANIMATION LOOP
+     ===================================================================== */
+  loadLevel(0, false); // Scenic live world behind Main Menu
+
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.033, (ts - lastTs) / 1000);
+    lastTs = ts;
+    updateGame(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
